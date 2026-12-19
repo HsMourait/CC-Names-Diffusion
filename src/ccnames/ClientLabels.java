@@ -1,6 +1,8 @@
 package ccnames;
 
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity;
+import dan200.computercraft.shared.computer.blocks.ComputerBlock;
+import ccnames.Layout.Power;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlockEntity;
 import dan200.computercraft.shared.peripheral.modem.wired.WiredModemFullBlockEntity;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
@@ -74,7 +76,10 @@ public final class ClientLabels {
             refresh(mc); dirty = false;
         }
     }
-    private record Line(String brief, String full, int color) {}
+    private record Line(String brief, String full, int color, Power power) {
+        Line(String brief, String full, int color) { this(brief,full,color,Power.NONE); }
+        int width(String text) { return Minecraft.m_91087_().f_91062_.m_92895_(text)+12+power.gap(); }
+    }
     private static final class Tag {
         final BlockPos pos;
         final List<Line> lines = new ArrayList<>();
@@ -101,7 +106,10 @@ public final class ClientLabels {
                 boolean turtle = computer instanceof TurtleBlockEntity;
                 int id = computer.getComputerID();
                 String text = tr(turtle ? "turtle" : "computer") + " " + (id < 0 ? tr("unassigned") : "#"+id);
-                tag(p).lines.add(0, new Line(text, text, turtle ? TURTLE : COMPUTER));
+                Power power = turtle
+                    ? Power.turtle(id, snapshot == null ? null : snapshot.turtles().get(p))
+                    : computer.m_58900_().m_61145_(ComputerBlock.STATE).map(Power::computer).orElse(Power.NONE);
+                tag(p).lines.add(0, new Line(text, text, turtle ? TURTLE : COMPUTER, power));
             } else if (be instanceof CableBlockEntity cable) {
                 var face = CCNames.activeFace(cable);
                 if (face == null) return;
@@ -157,9 +165,9 @@ public final class ClientLabels {
             int y = h/2+14;
             for (var line : lines) {
                 if (y+13 > h-30) break;
-                int width = mc.f_91062_.m_92895_(line.full)+12;
+                int width = line.width(line.full);
                 var box = new Layout.Box((w-width)/2,y,(w-width)/2+width,y+13);
-                draw(g, box, line.full, line.color); busy.add(box); y+=14;
+                draw(g, box, line.full, line); busy.add(box); y+=14;
             }
         }
         if (mode != Mode.NEARBY || projection == null) return;
@@ -169,19 +177,19 @@ public final class ClientLabels {
             var xy = Layout.project(projection,p.f_82479_,p.f_82480_,p.f_82481_,w,h);
             if (xy == null) continue;
             int width = 0;
-            for (var l : t.lines) width = Math.max(width,mc.f_91062_.m_92895_(l.brief)+12);
+            for (var l : t.lines) width = Math.max(width,l.width(l.brief));
             var box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
             boolean compact = box == null;
             if (compact) {
                 width = 0;
-                for (var l : t.lines) width = Math.max(width,mc.f_91062_.m_92895_(Layout.numberOnly(l.brief))+12);
+                for (var l : t.lines) width = Math.max(width,l.width(Layout.numberOnly(l.brief)));
                 box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
                 if (box == null) continue;
             }
             busy.add(box);
             int y = box.top();
             for (var l : t.lines) {
-                draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact ? Layout.numberOnly(l.brief) : l.brief,l.color);
+                draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact ? Layout.numberOnly(l.brief) : l.brief,l);
                 y+=13;
             }
             // Anchor a shifted label back to its device, without drawing across the crosshair.
@@ -193,10 +201,15 @@ public final class ClientLabels {
             }
         }
     }
-    private static void draw(GuiGraphics g, Layout.Box box, String text, int color) {
-        int x=box.left(), y=box.top();
+    private static void draw(GuiGraphics g, Layout.Box box, String text, Line line) {
+        int x=box.left(), y=box.top(), color=line.color;
         g.m_280509_(x,y,box.right(),box.bottom(),0xDD0B1420);
         g.m_280509_(x,y,x+2,box.bottom(),color);
-        g.m_280056_(Minecraft.m_91087_().f_91062_,text,x+6,y+2,color,false);
+        if (line.power != Power.NONE) {
+            // 9 x 9 frame, 2 px stroke, aligned to the text regardless of font pack.
+            g.m_280509_(x+6,y+2,x+15,y+11,line.power.color);
+            g.m_280509_(x+8,y+4,x+13,y+9,0xFF0B1420);
+        }
+        g.m_280056_(Minecraft.m_91087_().f_91062_,text,x+6+line.power.gap(),y+2,color,false);
     }
 }

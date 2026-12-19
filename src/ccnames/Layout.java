@@ -1,10 +1,24 @@
 package ccnames;
 
+import dan200.computercraft.shared.computer.core.ComputerState;
 import java.util.List;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 final class Layout {
+    enum Power {
+        NONE(0), ON(0xFF56F58A), OFF(0xFF9DA4AF);
+        final int color;
+        Power(int color) { this.color = color; }
+        int gap() { return this == NONE ? 0 : 12; }
+        static Power computer(ComputerState state) {
+            return state == ComputerState.OFF ? OFF : ON; // BLINKING is powered too.
+        }
+        static Power turtle(int id, CCNames.TurtlePower sample) {
+            if (sample == null || sample.id() != id) return NONE;
+            return sample.on() ? ON : OFF;
+        }
+    }
     record Point(int x, int y) {}
     record Box(int left, int top, int right, int bottom) {
         boolean touches(Box other) {

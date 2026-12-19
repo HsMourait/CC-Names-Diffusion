@@ -1,5 +1,6 @@
 package ccnames;
 
+import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import java.util.*;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
@@ -22,7 +23,7 @@ import dan200.computercraft.shared.peripheral.modem.wired.*;
 @Mod(CCNames.ID)
 public final class CCNames {
     static final String ID = "ccnames";
-    static final int RANGE = 20, MAX_LINKS = 512, MAX_NAME = 128;
+    static final int RANGE = 20, MAX_LINKS = 512, MAX_TURTLES = 512, MAX_NAME = 128;
     private static final String PROTOCOL = "1";
     static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         ResourceLocation.fromNamespaceAndPath(ID, "nearby"), () -> PROTOCOL,
@@ -42,13 +43,21 @@ public final class CCNames {
     record Link(BlockPos modem, Direction side, String name) {
         BlockPos device() { return modem.m_121945_(side); }
     }
-    record Snapshot(ResourceLocation dimension, List<Link> links) {
+    record TurtlePower(int id, boolean on) {}
+    record Snapshot(ResourceLocation dimension, List<Link> links, Map<BlockPos,TurtlePower> turtles) {
+        Snapshot(ResourceLocation dimension, List<Link> links) { this(dimension,links,Map.of()); }
         void write(FriendlyByteBuf buf) {
             buf.m_130085_(dimension).m_130130_(links.size());
             for (Link link : links) {
                 buf.m_130064_(link.modem).writeByte(link.side.ordinal());
                 buf.m_130072_(link.name, MAX_NAME);
             }
+            // Optional trailing section: 1.0.0/1.0.1 only send the link prefix.
+            if (turtles.isEmpty()) return;
+            buf.m_130130_(turtles.size());
+            turtles.forEach((pos, power) -> {
+                buf.m_130064_(pos).m_130130_(power.id).writeBoolean(power.on);
+            });
         }
         static Snapshot read(FriendlyByteBuf buf) {
             var dimension = buf.m_130281_();
@@ -62,7 +71,15 @@ public final class CCNames {
                 if (face >= directions.length) throw new IllegalArgumentException("Invalid CC modem face");
                 result.add(new Link(modem, directions[face], buf.m_130136_(MAX_NAME)));
             }
-            return new Snapshot(dimension, List.copyOf(result));
+            int count = buf.isReadable() ? buf.m_130242_() : 0;
+            if (count < 0 || count > MAX_TURTLES) throw new IllegalArgumentException("Invalid turtle count");
+            Map<BlockPos,TurtlePower> turtles = new HashMap<>();
+            for (int i = 0; i < count; i++) {
+                var pos = buf.m_130135_();
+                var power = new TurtlePower(buf.m_130242_(),buf.readBoolean());
+                if (turtles.put(pos,power) != null) throw new IllegalArgumentException("Duplicate turtle position");
+            }
+            return new Snapshot(dimension,List.copyOf(result),Map.copyOf(turtles));
         }
     }
 
@@ -114,8 +131,16 @@ public final class CCNames {
         if (!connection.m_129531_() && !CHANNEL.isRemotePresent(connection)) return;
         var level = player.m_284548_();
         var links = new ArrayList<Link>();
-        nearby(level.m_7726_(), player.m_20183_(), be -> collect(be, links));
-        var packet = new Snapshot(level.m_46472_().m_135782_(), List.copyOf(links));
+        var turtles = new HashMap<BlockPos,TurtlePower>();
+        nearby(level.m_7726_(), player.m_20183_(), be -> {
+            if (be instanceof TurtleBlockEntity turtle) {
+                if (turtles.size() >= MAX_TURTLES) return;
+                // Read the live registry only. Creating a computer could assign an ID.
+                var live = turtle.getServerComputer();
+                turtles.put(turtle.m_58899_(), new TurtlePower(turtle.getComputerID(),live != null && live.isOn()));
+            } else collect(be, links);
+        });
+        var packet = new Snapshot(level.m_46472_().m_135782_(),List.copyOf(links),Map.copyOf(turtles));
         if (!packet.equals(previous.put(player, packet)) || player.f_19797_ % 60 == 0)
             CHANNEL.sendTo(packet, connection, NetworkDirection.PLAY_TO_CLIENT);
     }

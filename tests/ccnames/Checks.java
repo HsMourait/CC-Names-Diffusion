@@ -34,6 +34,20 @@ public final class Checks {
         assert Layout.place(new Layout.Point(0,0),70,13,640,320,busy)==null;
         System.out.println("PASS: projection, clipping, non-overlap, short names");
     }
+    static void power() {
+        for (var state : dan200.computercraft.shared.computer.core.ComputerState.values()) {
+            var expected = state.name().equals("OFF") ? Layout.Power.OFF : Layout.Power.ON;
+            assert Layout.Power.computer(state) == expected;
+        }
+        assert Layout.Power.ON.color == 0xFF56F58A && Layout.Power.OFF.color == 0xFF9DA4AF;
+        assert Layout.Power.ON.gap() == 12 && Layout.Power.OFF.gap() == 12 && Layout.Power.NONE.gap() == 0;
+        assert Layout.Power.turtle(7,null) == Layout.Power.NONE;
+        assert Layout.Power.turtle(7,new CCNames.TurtlePower(6,true)) == Layout.Power.NONE;
+        assert Layout.Power.turtle(7,new CCNames.TurtlePower(7,true)) == Layout.Power.ON;
+        assert Layout.Power.turtle(7,new CCNames.TurtlePower(7,false)) == Layout.Power.OFF;
+        assert Layout.Power.turtle(-1,new CCNames.TurtlePower(-1,false)) == Layout.Power.OFF;
+        System.out.println("PASS: OFF, ON, BLINKING, turtle power, missing and stale data, status colors and spacing");
+    }
     static void packets() {
         var dimension = ResourceLocation.fromNamespaceAndPath("minecraft","overworld");
         var pos = new BlockPos(-88,-34,1337);
@@ -55,6 +69,22 @@ public final class Checks {
                 snapshot.write(buf);
                 assert CCNames.Snapshot.read(buf).equals(snapshot) && !buf.isReadable();
             }
+            var turtles = new HashMap<BlockPos,CCNames.TurtlePower>();
+            for (int i=0; i<CCNames.MAX_TURTLES; i++) {
+                turtles.put(new BlockPos(i%16,i/16,2),new CCNames.TurtlePower(i-1,i%2==1));
+            }
+            var both = new CCNames.Snapshot(dimension,entries,turtles);
+            both.write(buf);
+            assert CCNames.Snapshot.read(buf).equals(both) && !buf.isReadable();
+            // Old servers stop after the link list. New readers must not infer OFF.
+            buf.m_130085_(dimension).m_130130_(0);
+            assert CCNames.Snapshot.read(buf).turtles().isEmpty();
+            buf.m_130085_(dimension).m_130130_(0).m_130130_(CCNames.MAX_TURTLES+1);
+            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
+            buf.m_130085_(dimension).m_130130_(0).m_130130_(2);
+            for (int i=0;i<2;i++) buf.m_130064_(pos).m_130130_(i).writeBoolean(true);
+            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
+            System.out.println("PASS: 512 turtle states, legacy snapshots, invalid count and duplicate position");
             buf.m_130085_(dimension).m_130130_(CCNames.MAX_LINKS+1);
             try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
             buf.m_130085_(dimension).m_130130_(1).m_130064_(pos).writeByte(6);
@@ -71,6 +101,6 @@ public final class Checks {
         var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
         assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
         System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
-        layout(); packets();
+        layout(); power(); packets();
     }
 }
