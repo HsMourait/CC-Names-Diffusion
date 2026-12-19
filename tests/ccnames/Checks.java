@@ -1,0 +1,66 @@
+package ccnames;
+
+import java.util.*;
+import org.joml.Matrix4f;
+import net.minecraft.core.*;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import io.netty.buffer.Unpooled;
+import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
+
+public final class Checks {
+    static void layout() {
+        var projection = new Matrix4f().perspective((float)Math.toRadians(75),2,.05f,100);
+        var p = Layout.project(projection,0,0,-4,640,320);
+        assert p.equals(new Layout.Point(320,160));
+        assert Layout.project(projection,0,0,4,640,320) == null;
+        assert Layout.project(projection,100,0,-4,640,320) == null;
+        assert Layout.project(projection,0,1,-4,640,320).y() < p.y();
+        assert Layout.project(projection,1,0,-4,640,320).x() > p.x();
+        assert Layout.project(projection,0,0,-110,640,320) == null;
+        assert Layout.shortName("minecraft:chest_0").equals("chest_0");
+        assert Layout.shortName("turtle_103").equals("turtle_103");
+        assert Layout.numberOnly("chest_0").equals("#0");
+        assert Layout.numberOnly("Computer #100").equals("#100");
+        assert Layout.numberOnly("my_mod:storage_drawer_83").equals("#83");
+        assert Layout.numberOnly("not_available").equals("not_available");
+        var busy = new ArrayList<Layout.Box>();
+        for(int i=0;i<3;i++) {
+            var b = Layout.place(p,70,13,640,320,busy);
+            assert b != null && busy.stream().noneMatch(b::touches);
+            busy.add(b);
+        }
+        assert Layout.place(p,70,13,640,320,busy)==null;
+        assert Layout.place(new Layout.Point(0,0),70,13,640,320,busy)==null;
+        System.out.println("PASS: projection, clipping, non-overlap, short names");
+    }
+    static void packets() {
+        var dimension = ResourceLocation.fromNamespaceAndPath("minecraft","overworld");
+        var pos = new BlockPos(-88,-34,1337);
+        var entries = new ArrayList<CCNames.Link>();
+        for (var d : Direction.values()) {
+            var state = CableModemVariant.from(d,false,true);
+            assert state.getFacing()==d && state.isPeripheralOn() && !state.isModemOn();
+            assert !CableModemVariant.from(d,true,false).isPeripheralOn();
+            var link = new CCNames.Link(pos,d,"minecraft:chest_"+d.ordinal());
+            assert link.device().m_121945_(d.m_122424_()).equals(pos);
+            entries.add(link);
+        }
+        assert entries.size()==6;
+        var buf=new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            for (int n : new int[]{0,1,6,CCNames.MAX_LINKS}) {
+                var data = n<=6 ? entries.subList(0,n) : Collections.nCopies(n,entries.get(0));
+                var snapshot = new CCNames.Snapshot(dimension,data);
+                snapshot.write(buf);
+                assert CCNames.Snapshot.read(buf).equals(snapshot) && !buf.isReadable();
+            }
+            buf.m_130085_(dimension).m_130130_(CCNames.MAX_LINKS+1);
+            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
+            buf.m_130085_(dimension).m_130130_(1).m_130064_(pos).writeByte(6);
+            try { CCNames.Snapshot.read(buf); throw new AssertionError(); } catch (IllegalArgumentException expected) {}
+        } finally { buf.release(); }
+        System.out.println("PASS: CC six faces and active states, MC packet roundtrips 0/1/6/512, invalid count/face");
+    }
+    public static void main(String[] args) { layout(); packets(); }
+}

@@ -1,0 +1,12 @@
+{
+  "category.ccnames": "CC Names",
+  "key.ccnames.mode": "Cycle CC labels",
+  "ccnames.nearby": "CC Names: Nearby",
+  "ccnames.focus": "CC Names: Crosshair only",
+  "ccnames.off": "CC Names: Off",
+  "ccnames.computer": "Computer",
+  "ccnames.turtle": "Turtle",
+  "ccnames.unassigned": "No ID",
+  "ccnames.connected": "Linked",
+  "ccnames.unavailable": "Linked | Name not synced"
+}
