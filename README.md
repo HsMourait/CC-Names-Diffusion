@@ -1,10 +1,12 @@
-# CC 编号牌 1.0.0
+# CC 编号牌 1.0.1
 
-适配 HBF：Minecraft 1.20.1 / Forge 47.4.10 / CC:Tweaked 1.120.2 / Java 17 字节码。不是 Fabric 模组。使用 CC 内部实现，因此限定 CC 版本。
+适配 HBF：Minecraft 1.20.1 / Forge 47.4.10 / CC:Tweaked 1.120.0 或 1.120.2 / Java 17 字节码。不是 Fabric 模组。使用 CC 内部实现，因此限定 CC 版本。
 
 ## 安装
 
-1. 退出游戏，把 **CC-Names-1.20.1-Forge-1.0.0.jar** 放入 HBF 的 mods 文件夹，与 CC:Tweaked 并列，不要覆盖原模组。当前目录：
+两个 CC 版本共用同一个编号牌 JAR。只启用一个 CC 主模组；从编号牌 1.0.0 升级时，请先移除旧编号牌。切换 CC 主模组版本无需更换编号牌。
+
+1. 退出游戏，把 **CC-Names-1.20.1-Forge-1.0.1.jar** 放入 HBF 的 mods 文件夹，与 CC:Tweaked 并列，不要覆盖原模组。当前目录：
    D:\PCL2\Snapshot 2.10.2\.minecraft\versions\HBF\mods
 2. 单机只需安装这一个附加模组。远程联机要看箱子等外设的完整网络名，服主也需在 Forge 服务器 mods 下安装同一 JAR 并重启。未装该附加模组的玩家不需要它来连接。不要把源码 ZIP 放进 mods。
 3. 进入游戏，F8 在“附近 → 仅准星 → 关闭”之间切换。可在按键设置的“CC 编号牌”分类改键。F1 隐藏界面时也会隐藏标签。退出后移除附加 JAR 即可卸载。
@@ -27,4 +29,4 @@
 
 Windows，Python 3.11+，JDK 17 或更高版本。使用 PCL 已安装的 Forge 生产环境 SRG 库，在项目根目录执行 python build.py，或 python build.py "你的 HBF 版本目录"。该目录需要同名版本 JSON、mods 中原版 CC 和 ../../libraries 中的完整 Forge 及 Minecraft SRG 依赖。无需 Gradle 或联网。项目不分发 Minecraft、Forge、CC 的类或资源。
 
-构建会用 -ea 运行 tests 中的测试，覆盖屏幕投影、防重叠、名称缩写、真实 CC 六面方向与状态、Minecraft 封包往返和异常边界。编译与自动化检查不等于实际启动游戏或多人联机测试。
+构建会识别这两个版本的 .jar 和 .jar.disabled 文件，不会改变其启用状态。若两版都在，将分别编译、核对字节码一致，并将同一份编号牌 JAR 分别和两个 CC 版本搭配测试。构建会用 -ea 运行 tests 中的测试，覆盖屏幕投影、防重叠、名称缩写、真实 CC 六面方向与状态、Minecraft 封包往返和异常边界。编译与自动化检查不等于实际启动游戏或多人联机测试。

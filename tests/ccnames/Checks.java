@@ -62,5 +62,15 @@ public final class Checks {
         } finally { buf.release(); }
         System.out.println("PASS: CC six faces and active states, MC packet roundtrips 0/1/6/512, invalid count/face");
     }
-    public static void main(String[] args) { layout(); packets(); }
+    public static void main(String[] args) throws Exception {
+        var range = org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec(args[0]);
+        for (String v : List.of("1.119.0", "1.120.0", "1.120.1", "1.120.2", "1.120.3")) {
+            assert range.containsVersion(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v))
+                    == Set.of("1.120.0", "1.120.2").contains(v) : v;
+        }
+        var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
+        assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
+        System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
+        layout(); packets();
+    }
 }
