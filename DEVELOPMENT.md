@@ -29,7 +29,8 @@ Gradle 使用 NeoForge ModDev 插件创建开发环境。CC:T 1.122.0 依赖来�
 - `compileJava`：通过，JDK 21，目标 NeoForge 21.1.265 与 CC:T 1.122.0。
 - `selfTest`：通过，布局、电源、封包和边界检查全部通过。
 - `build`：通过，已生成 `ccnames-1.0.2+1.21.1-1.122.0.jar`，并检查 `META-INF/neoforge.mods.toml` 的依赖范围。
-- `runClient` 和 `runServer`：尚未进行真实游戏交互验收。
+- `runClient`：已成功加载 CC Names、CC:Tweaked 和 NeoForge，完成资源重载、声音和纹理初始化，未发现本模组加载异常，随后手动中断进程。
+- `runServer`：尚未进行真实游戏交互验收。
 
 ## 网络与兼容性
 
