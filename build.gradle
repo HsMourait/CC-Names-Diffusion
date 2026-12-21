@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.6.12'
+    id 'net.fabricmc.fabric-loom-remap' version '1.20-SNAPSHOT'
 }
 
 group = mod_group_id
@@ -16,6 +16,10 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     modImplementation "maven.modrinth:gu7yAYhd:${cct_version}"
+    implementation "com.electronwill.night-config:core:3.8.3"
+    implementation "com.electronwill.night-config:toml:3.8.3"
+    include "com.electronwill.night-config:core:3.8.3"
+    include "com.electronwill.night-config:toml:3.8.3"
 }
 
 sourceSets {
@@ -30,7 +34,7 @@ sourceSets {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 17
+    options.release = 21
 }
 
 tasks.named('compileTestJava') {
@@ -41,9 +45,30 @@ tasks.named('test') { enabled = false }
 
 tasks.register('selfTest', JavaExec) {
     group = 'verification'
-    description = 'Runs protocol, display-layout and status checks for the 1.20.1 Fabric port'
+    description = 'Runs protocol, display-layout and status checks for the 1.21.1 Fabric port'
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath + tasks.named('compileJava').get().classpath
     mainClass = 'ccnames.Checks'
     jvmArgs '-ea'
+}
+
+def cctNestedDir = layout.buildDirectory.dir('cct-tweaked-nested')
+tasks.register('extractCctNested') {
+    inputs.files(configurations.modImplementation)
+    outputs.dir(cctNestedDir)
+    doLast {
+        configurations.modImplementation.findAll { it.name.startsWith('gu7yAYhd-') }.each { jarFile ->
+            copy {
+                from(zipTree(jarFile).matching { include 'META-INF/jars/*.jar' })
+                into(cctNestedDir)
+                eachFile { path = path.substring(path.lastIndexOf('/') + 1) }
+                includeEmptyDirs = false
+            }
+        }
+    }
+}
+
+tasks.withType(JavaExec).configureEach {
+    dependsOn tasks.named('extractCctNested')
+    classpath += fileTree(cctNestedDir) { include '*.jar' }
 }

@@ -55,7 +55,7 @@ public final class Checks {
     }
 
     private static void packets() {
-        var dimension = new ResourceLocation("minecraft", "overworld");
+        var dimension = ResourceLocation.fromNamespaceAndPath("minecraft", "overworld");
         var position = new BlockPos(-88, -34, 1337);
         var links = new ArrayList<CCNames.Link>();
         for (var face : Direction.values()) {

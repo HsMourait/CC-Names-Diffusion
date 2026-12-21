@@ -54,9 +54,9 @@ public final class ClientLabels implements ClientModInitializer {
     public void onInitializeClient() {
         KeyBindingHelper.registerKeyBinding(KEY);
         ClientTickEvents.END_CLIENT_TICK.register(ClientLabels::tick);
-        ClientPlayNetworking.registerGlobalReceiver(CCNames.CHANNEL, (client, handler, buf, responseSender) -> {
-            var packet = CCNames.Snapshot.read(buf);
-            var connection = handler.getConnection();
+        ClientPlayNetworking.registerGlobalReceiver(CCNames.Snapshot.TYPE, (packet, context) -> {
+            var client = context.client();
+            var connection = client.getConnection().getConnection();
             client.execute(() -> accept(packet, connection));
         });
         WorldRenderEvents.AFTER_ENTITIES.register(ClientLabels::view);

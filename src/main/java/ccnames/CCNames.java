@@ -13,10 +13,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,11 +30,12 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class CCNames implements ModInitializer {
     static final String ID = "ccnames";
     static final int RANGE = 20, MAX_LINKS = 512, MAX_TURTLES = 512, MAX_NAME = 128;
-    static final ResourceLocation CHANNEL = new ResourceLocation(ID, "nearby");
+    static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath(ID, "nearby");
     private final Map<ServerPlayer, Snapshot> previous = new WeakHashMap<>();
 
     @Override
     public void onInitialize() {
+        PayloadTypeRegistry.playS2C().register(Snapshot.TYPE, Snapshot.STREAM_CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerLevel level : server.getAllLevels()) {
                 for (ServerPlayer player : level.players()) onPlayerTick(player);
@@ -43,8 +47,14 @@ public final class CCNames implements ModInitializer {
         BlockPos device() { return modem.relative(side); }
     }
     record TurtlePower(int id, boolean on) {}
-    record Snapshot(ResourceLocation dimension, List<Link> links, Map<BlockPos, TurtlePower> turtles) {
+    record Snapshot(ResourceLocation dimension, List<Link> links, Map<BlockPos, TurtlePower> turtles) implements CustomPacketPayload {
+        static final Type<Snapshot> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ID, "nearby"));
+        static final StreamCodec<FriendlyByteBuf, Snapshot> STREAM_CODEC = new StreamCodec<>() {
+            @Override public Snapshot decode(FriendlyByteBuf buffer) { return read(buffer); }
+            @Override public void encode(FriendlyByteBuf buffer, Snapshot value) { value.write(buffer); }
+        };
         Snapshot(ResourceLocation dimension, List<Link> links) { this(dimension, links, Map.of()); }
+        @Override public Type<Snapshot> type() { return TYPE; }
         void write(FriendlyByteBuf buf) {
             buf.writeResourceLocation(dimension).writeVarInt(links.size());
             for (Link link : links) {
@@ -137,15 +147,7 @@ public final class CCNames implements ModInitializer {
         });
         var packet = new Snapshot(level.dimension().location(), List.copyOf(links), Map.copyOf(turtles));
         if (!packet.equals(previous.put(player, packet)) || player.tickCount % 60 == 0) {
-            if (ServerPlayNetworking.canSend(player, CHANNEL)) {
-                var buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-                try {
-                    packet.write(buf);
-                    ServerPlayNetworking.send(player, CHANNEL, buf);
-                } finally {
-                    buf.release();
-                }
-            }
+            if (ServerPlayNetworking.canSend(player, Snapshot.TYPE)) ServerPlayNetworking.send(player, packet);
         }
     }
 }

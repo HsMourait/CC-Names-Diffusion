@@ -2,7 +2,7 @@
 
 ## 项目
 
-CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支适配 Minecraft 1.20.1 Fabric。仓库：https://github.com/xiaofuwill/CC-Names
+CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支适配 Minecraft 1.21.1 Fabric。仓库：https://github.com/xiaofuwill/CC-Names
 
 ## AI 开发声明
 
@@ -16,11 +16,11 @@ CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支�
 
 本模组编译和运行依赖以下第三方环境，不随本仓库分发其类文件或资源：
 
-- Minecraft 1.20.1（Mojang Studios / Microsoft）
+- Minecraft 1.21.1（Mojang Studios / Microsoft）
 - Fabric Loader 0.16.14
-- Fabric API 0.92.13+1.20.1
+- Fabric API 0.116.19+1.21.1
 - CC:Tweaked 1.122.0
-- Java 17 兼容运行时
+- Java 25 构建环境，Java 21 兼容运行时
 
 上述名称和项目归其各自权利人所有。CC Names 与 Mojang、Microsoft、Fabric、CC:Tweaked 没有隶属、赞助或背书关系，也未获得其官方认可。
 
