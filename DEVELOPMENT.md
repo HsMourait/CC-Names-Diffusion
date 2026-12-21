@@ -1,73 +1,50 @@
-# 开发与构建
+# 开发、构建与验证
 
-## 环境
+## 目标环境
 
-- Windows，Python 3.11+，JDK 17 或更高版本（编译使用 javac --release 17）。
-- Minecraft 1.20.1、Forge 47.4.10、CC:Tweaked 1.120.0 和/或 1.120.2，已安装在一个 PCL 版本目录中。
-- 构建使用该版本目录的版本 JSON、mods 中的 CC 原版 JAR，以及 ../../libraries 中的 Forge 与 Minecraft SRG 依赖。不需要 Gradle，也不需要联网。
-- 本模组不是 Fabric 模组，也不是通用 Forge 1.20.1 模组；mods.toml 限定 Forge [47.4.10,48)、Minecraft [1.20.1]、CC:Tweaked [1.120.0],[1.120.2]。
+- Minecraft 26.1.2
+- NeoForge 26.1.2.29-beta
+- CC:Tweaked 1.120.0 Alpha
+- JDK 25
 
-## 源码结构
-
-~~~text
-src/ccnames/CCNames.java       频道、快照编解码、服务端扫描与发送
-src/ccnames/ClientLabels.java   客户端接收、标签、F8 模式与渲染
-src/ccnames/Layout.java         投影、防重叠、缩放与供电状态枚举
-tests/ccnames/Checks.java       自动化断言
-resources/META-INF/mods.toml    模组元数据与依赖
-resources/assets/ccnames/lang/  中英文语言文件
-build.py                        构建与测试脚本
-dev/                            开发脚本与说明
-~~~
+依赖版本在 `gradle.properties` 和 `resources/META-INF/neoforge.mods.toml` 中声明。源码使用 CC:Tweaked 的内部实现类，当前只声明并验证 CC:T 1.120.0。
 
 ## 构建
 
-在仓库根目录执行：
+```powershell
+.\gradlew.bat build
+.\gradlew.bat selfTest
+```
 
-~~~text
-python build.py "你的 HBF 版本目录"
-~~~
+Gradle 使用 NeoForge ModDev 插件创建开发环境。CC:T 1.120.0 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，坐标为 `maven.modrinth:gu7yAYhd:AX1iOJxi`。
 
-不传参数时，build.py 使用作者环境里写死的默认 HBF 路径；在其他机器上请显式传入自己的版本目录。build.py 读取版本目录内同名 JSON（例如 HBF.json）的 libraries 列表，检查 mods 中的 CC:Tweaked .jar 或 .jar.disabled，核对 mods.toml 元数据，然后：
+产物路径为 `build/libs/ccnames-1.0.2+26.1.2-1.120.0.jar`。运行数据位于被 Git 忽略的 `run/` 目录。
 
-1. 用 javac --release 17 将 src/ccnames 编译到临时目录，并连同 resources 打包成候选 JAR。
-2. 若两个 CC 版本都已安装，分别编译并比较所有 .class 的字节；不一致则报错。
-3. 编译 tests，并用 java -ea 运行 ccnames.Checks，传入模组依赖版本范围与一个 CC JAR。测试会断言：编译产物从该 CC JAR 加载、版本范围只匹配 1.120.0 与 1.120.2，以及投影、电源、封包与边界行为。
-4. 在项目根目录输出 CC-Names-1.20.1-Forge-1.0.2.jar。
+## 自动化检查
 
-build.py 不改变 .jar 与 .jar.disabled 的启用状态。编译与自动化测试通过不等于实际启动游戏、进入服务器或多人联机验证。
+`selfTest` 检查屏幕投影、边界裁剪、标签放置、重叠和简写，电脑与海龟供电状态，六个调制解调器方向，快照封包往返，旧格式快照读取，重复位置和最大数量边界。
 
-## 自动化测试覆盖
+## 当前验证记录
 
-- 屏幕投影、裁剪、防重叠标签与 #数字短名。
-- 所有 ComputerState：OFF 关闭，ON 与 BLINKING 均视为开机；供电颜色与间距；海龟状态缺失、编号不符时不着色。
-- 512 条海龟状态、旧快照（没有尾部海龟段）、重复位置、非法海龟数与非法连接数、非法面序号。
-- Minecraft 封包往返（0、1、6、512 条连接）、CC 六面与激活状态、Maven 版本范围。
+- `compileJava`：通过，JDK 25，目标 NeoForge 26.1.2.29-beta 与 CC:T 1.120.0。
+- `selfTest`：通过，布局、电源、封包和边界检查全部通过。
+- `build`：通过，已生成 `ccnames-1.0.2+26.1.2-1.120.0.jar`，并检查 `META-INF/neoforge.mods.toml` 的依赖范围。
+- `runClient` 和 `runServer`：尚未进行真实游戏交互验收。
 
-## 归档验证（2026-12-20）
+## 网络与兼容性
 
-使用 1.0.2 源码 ZIP 中的源码，在本机 JDK 25.0.3 和 HBF 版本目录的 Forge/CC 库下重新构建：
+26.1.2 分支使用 NeoForge `RegisterPayloadHandlersEvent` 注册 `CustomPacketPayload`。快照保留没有海龟状态尾段的旧格式读取能力。由于 CC:T 1.120.0 的方块实体和有线调制解调器实现属于 `shared` 内部包，其他 CC:T 版本不在本分支的承诺范围内。
 
-- CC:Tweaked 1.120.0 与 1.120.2 两种环境均成功编译，测试全部 PASS。
-- 生成 26,768 字节的 JAR；与仓库中的原始 CC-Names-1.20.1-Forge-1.0.2.jar 比较，17 个条目名称一致，逐条字节无差异。
-- 归档环境不允许 build.py 使用 tempfile.TemporaryDirectory（无法在临时目录下创建子目录），所以使用固定构建目录运行等价的 javac、JAR 打包与 java -ea 测试；未修改 build.py 或 1.0.2 源码。
-- 1.0.0 与 1.0.1 在本次归档中只核对 JAR/源码 ZIP 的 SHA-256 与 ZIP 成员，不声称重新构建或重新测试。
+## 分支与工作树
 
-## 开发脚本
+仓库使用版本分支隔离 Minecraft 和加载器 API。当前工作树对应 `mc/26.1.2-neoforge`。提交前确认：
 
-dev/ 保存开发时用于查看 Forge/CC API、反汇编字节码、比较 1.120.0 与 1.120.2 差异、核对同步逻辑和发布文件的脚本。它们是过程性工具，不是运行模组所需，且其中若干脚本写死了作者本机的 PCL 路径。用途、生成物与运行方式见 [dev/README.md](dev/README.md)。由第三方程序生成的 .txt、.api 与 names.txt 不在仓库中。
-
-## 协议文档
-
-服务端到客户端的频道 ccnames:nearby、快照二进制格式、可选海龟状态段、兼容性与校验规则见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
-
-## 发布流程
-
-1. 更新 resources/META-INF/mods.toml 的版本与依赖范围，更新 build.py 的输出 JAR 名称，以及 README、CHANGELOG 与 dev/release.py 中写死的 1.0.2 版本名。
-2. 在两个 CC 版本上运行构建与自动化测试。
-3. 把新 JAR 与对应源码 ZIP 放入仓库根目录，更新 SHA256SUMS.txt。
-4. 提交、打版本标签并创建 Release，附上该版本 JAR 与源码 ZIP。旧版本标签和产物保持不改。
+```powershell
+git branch --show-current
+git status
+git worktree list
+```
 
 ## 许可证
 
-MIT License，见 [LICENSE](LICENSE)。本项目为 AI 开发，详见 [NOTICE.md](NOTICE.md)。
+项目采用 MIT License，见 [LICENSE](LICENSE)。

@@ -1,215 +1,161 @@
 package ccnames;
 
+import ccnames.Layout.Power;
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity;
 import dan200.computercraft.shared.computer.blocks.ComputerBlock;
-import ccnames.Layout.Power;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlockEntity;
 import dan200.computercraft.shared.peripheral.modem.wired.WiredModemFullBlockEntity;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import java.util.*;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
-@Mod.EventBusSubscriber(modid=CCNames.ID, value=Dist.CLIENT)
+@EventBusSubscriber(modid=CCNames.ID,value=Dist.CLIENT)
 public final class ClientLabels {
-    private static final int COMPUTER=0xFF89D6FF, TURTLE=0xFF83F5BC, LINK=0xFFFFD084, UNKNOWN=0xFFB2BDCB;
-    private static final KeyMapping KEY = new KeyMapping("key.ccnames.mode", 297, "category.ccnames"); // F8
-    private enum Mode { NEARBY, FOCUS, OFF }
-    private static Mode mode = Mode.NEARBY;
+    private static final int COMPUTER=0xFF89D6FF,TURTLE=0xFF83F5BC,LINK=0xFFFFD084,UNKNOWN=0xFFB2BDCB;
+    private static final KeyMapping.Category CATEGORY=KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CCNames.ID,"category"));
+    private static final KeyMapping KEY=new KeyMapping("key.ccnames.mode",297,CATEGORY);
+    private enum Mode { NEARBY,FOCUS,OFF }
+    private static Mode mode=Mode.NEARBY;
     private static ClientLevel world;
     private static CCNames.Snapshot snapshot;
-    private static int age, tick;
-    private static boolean dirty = true;
-    private static final Map<BlockPos,Tag> tags = new LinkedHashMap<>();
-    private static final Map<BlockPos,List<Tag>> byModem = new HashMap<>();
-    private static List<Tag> visible = List.of();
+    private static int age,tick;
+    private static boolean dirty=true;
+    private static final Map<BlockPos,Tag> tags=new LinkedHashMap<>();
+    private static final Map<BlockPos,List<Tag>> byModem=new HashMap<>();
+    private static List<Tag> visible=List.of();
     private static Matrix4f projection;
     private static Vec3 camera;
 
-    @Mod.EventBusSubscriber(modid=CCNames.ID, value=Dist.CLIENT, bus=Mod.EventBusSubscriber.Bus.MOD)
+    @EventBusSubscriber(modid=CCNames.ID,value=Dist.CLIENT)
     public static final class Setup {
-        @SubscribeEvent public static void keys(RegisterKeyMappingsEvent event) {
+        @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event) {
             event.register(KEY);
-            CCNames.receive = ClientLabels::accept;
+            CCNames.receive=ClientLabels::accept;
         }
     }
     private static void reset(ClientLevel level) {
-        world = level; snapshot = null; projection = null; dirty = true;
-        tags.clear(); byModem.clear(); visible = List.of();
+        world=level;snapshot=null;projection=null;dirty=true;tags.clear();byModem.clear();visible=List.of();
     }
-    private static void accept(CCNames.Snapshot packet, Connection connection) {
-        var mc = Minecraft.m_91087_();
-        if (mc.f_91073_ == null || mc.m_91403_() == null || mc.m_91403_().m_104910_() != connection ||
-                !mc.f_91073_.m_46472_().m_135782_().equals(packet.dimension())) return;
-        if (world != mc.f_91073_) reset(mc.f_91073_);
-        snapshot = packet; age = 0; dirty = true;
+    private static void accept(CCNames.Snapshot packet,Connection connection) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level==null||mc.getConnection()==null||mc.getConnection().getConnection()!=connection||
+            !mc.level.dimension().identifier().equals(packet.dimension()))return;
+        if(world!=mc.level)reset(mc.level);
+        snapshot=packet;age=0;dirty=true;
     }
-    private static String tr(String key) { return Component.m_237115_("ccnames."+key).getString(); }
-    @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
-        var mc = Minecraft.m_91087_();
-        if (mc.f_91073_ != world) reset(mc.f_91073_);
-        if (world == null || mc.f_91074_ == null) return;
-        while (KEY.m_90859_()) {
-            mode = Mode.values()[(mode.ordinal()+1)%Mode.values().length];
-            mc.f_91074_.m_5661_(Component.m_237113_(tr(mode.name().toLowerCase(Locale.ROOT))), true);
-            dirty = true;
+    private static String tr(String key){return Component.translatable("ccnames."+key).getString();}
+    @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
+        Minecraft mc=Minecraft.getInstance();
+        if(mc.level!=world)reset(mc.level);
+        if(world==null||mc.player==null)return;
+        while(KEY.consumeClick()) {
+            mode=Mode.values()[(mode.ordinal()+1)%Mode.values().length];
+            mc.player.sendOverlayMessage(Component.translatable("ccnames."+mode.name().toLowerCase(Locale.ROOT)));dirty=true;
         }
-        if (mc.m_91104_()) return;
-        if (snapshot != null && ++age > 100) { snapshot = null; dirty = true; }
-        if (mode != Mode.OFF && (++tick%5 == 0 || dirty)) {
-            refresh(mc); dirty = false;
-        }
+        if(mc.isPaused())return;
+        if(snapshot!=null&&++age>100){snapshot=null;dirty=true;}
+        if(mode!=Mode.OFF&&(++tick%5==0||dirty)){refresh(mc);dirty=false;}
     }
-    private record Line(String brief, String full, int color, Power power) {
-        Line(String brief, String full, int color) { this(brief,full,color,Power.NONE); }
-        int width(String text) { return Minecraft.m_91087_().f_91062_.m_92895_(text)+12+power.gap(); }
+    private record Line(String brief,String full,int color,Power power) {
+        Line(String brief,String full,int color){this(brief,full,color,Power.NONE);}
+        int width(String text){return Minecraft.getInstance().font.width(text)+12+power.gap();}
     }
     private static final class Tag {
-        final BlockPos pos;
-        final List<Line> lines = new ArrayList<>();
-        final List<BlockPos> modems = new ArrayList<>();
-        Tag(BlockPos pos) { this.pos = pos; }
-        void link(BlockPos modem, String name) {
-            if (!modems.contains(modem)) {
-                modems.add(modem);
-                byModem.computeIfAbsent(modem, k -> new ArrayList<>()).add(this);
-            }
-            if (name == null) lines.add(new Line(tr("connected"), tr("unavailable"), UNKNOWN));
-            else lines.add(new Line(Layout.shortName(name), name, LINK));
+        final BlockPos pos;final List<Line> lines=new ArrayList<>();final List<BlockPos> modems=new ArrayList<>();
+        Tag(BlockPos pos){this.pos=pos;}
+        void link(BlockPos modem,String name) {
+            if(!modems.contains(modem)){modems.add(modem);byModem.computeIfAbsent(modem,k->new ArrayList<>()).add(this);}
+            if(name==null)lines.add(new Line(tr("connected"),tr("unavailable"),UNKNOWN));
+            else lines.add(new Line(Layout.shortName(name),name,LINK));
         }
     }
-    private static Tag tag(BlockPos p) { return tags.computeIfAbsent(p, Tag::new); }
+    private static Tag tag(BlockPos pos){return tags.computeIfAbsent(pos,Tag::new);}
     private static void refresh(Minecraft mc) {
-        tags.clear(); byModem.clear();
-        Map<BlockPos,List<CCNames.Link>> names = new HashMap<>();
-        if (snapshot != null) for (var link : snapshot.links())
-            names.computeIfAbsent(link.modem(), k -> new ArrayList<>()).add(link);
-        CCNames.nearby(world.m_7726_(), mc.f_91074_.m_20183_(), be -> {
-            BlockPos p = be.m_58899_();
-            if (be instanceof AbstractComputerBlockEntity computer) {
-                boolean turtle = computer instanceof TurtleBlockEntity;
-                int id = computer.getComputerID();
-                String text = tr(turtle ? "turtle" : "computer") + " " + (id < 0 ? tr("unassigned") : "#"+id);
-                Power power = turtle
-                    ? Power.turtle(id, snapshot == null ? null : snapshot.turtles().get(p))
-                    : computer.m_58900_().m_61145_(ComputerBlock.STATE).map(Power::computer).orElse(Power.NONE);
-                tag(p).lines.add(0, new Line(text, text, turtle ? TURTLE : COMPUTER, power));
-            } else if (be instanceof CableBlockEntity cable) {
-                var face = CCNames.activeFace(cable);
-                if (face == null) return;
-                var target = p.m_121945_(face);
-                if (!world.m_46749_(target)) return;
-                String name = null;
-                for (var link : names.getOrDefault(p, List.of())) if (link.side() == face) name = link.name();
-                tag(target).link(p,name);
-            } else if (be instanceof WiredModemFullBlockEntity full && CCNames.active(full)) {
-                var links = names.get(p);
-                if (links == null) tag(p).link(p,null);
-                else for (var link : links) if (world.m_46749_(link.device())) tag(link.device()).link(p,link.name());
+        tags.clear();byModem.clear();Map<BlockPos,List<CCNames.Link>> names=new HashMap<>();
+        if(snapshot!=null)for(var link:snapshot.links())names.computeIfAbsent(link.modem(),k->new ArrayList<>()).add(link);
+        CCNames.nearby(world.getChunkSource(),mc.player.blockPosition(),be->{
+            BlockPos pos=be.getBlockPos();
+            if(be instanceof AbstractComputerBlockEntity computer) {
+                boolean turtle=computer instanceof TurtleBlockEntity;int id=computer.getComputerID();
+                String text=tr(turtle?"turtle":"computer")+" "+(id<0?tr("unassigned"):"#"+id);
+                Power power=turtle?Power.turtle(id,snapshot==null?null:snapshot.turtles().get(pos)):
+                    Power.computer(computer.getBlockState().getValue(ComputerBlock.STATE));
+                tag(pos).lines.add(0,new Line(text,text,turtle?TURTLE:COMPUTER,power));
+            } else if(be instanceof CableBlockEntity cable) {
+                var face=CCNames.activeFace(cable);if(face==null)return;
+                BlockPos target=pos.relative(face);if(!world.hasChunkAt(target))return;
+                String name=null;for(var link:names.getOrDefault(pos,List.of()))if(link.side()==face)name=link.name();
+                tag(target).link(pos,name);
+            } else if(be instanceof WiredModemFullBlockEntity full&&CCNames.active(full)) {
+                var links=names.get(pos);if(links==null)tag(pos).link(pos,null);
+                else for(var link:links)if(world.hasChunkAt(link.device()))tag(link.device()).link(pos,link.name());
             }
         });
-        if (mode == Mode.FOCUS) { visible = List.of(); return; }
-        Vec3 eye = mc.f_91063_.m_109153_().m_90583_();
-        var ordered = new ArrayList<>(tags.values());
-        ordered.sort(Comparator.comparingDouble(t -> eye.m_82557_(t.pos.m_252807_())));
-        var result = new ArrayList<Tag>();
-        for (Tag t : ordered) {
-            if (clear(mc, eye, t.pos, t) || t.modems.stream().anyMatch(p -> clear(mc,eye,p,t))) result.add(t);
-        }
-        visible = result;
+        if(mode==Mode.FOCUS){visible=List.of();return;}
+        Vec3 eye=mc.gameRenderer.getMainCamera().position();
+        var ordered=new ArrayList<>(tags.values());ordered.sort(Comparator.comparingDouble(t->eye.distanceToSqr(Vec3.atCenterOf(t.pos))));
+        var result=new ArrayList<Tag>();
+        for(Tag t:ordered)if(clear(mc,eye,t.pos,t)||t.modems.stream().anyMatch(p->clear(mc,eye,p,t)))result.add(t);
+        visible=result;
     }
-    private static boolean clear(Minecraft mc, Vec3 eye, BlockPos end, Tag t) {
-        var hit = world.m_45547_(new ClipContext(eye,end.m_252807_(),ClipContext.Block.COLLIDER,
-            ClipContext.Fluid.NONE,mc.f_91074_));
-        return hit.m_6662_() == HitResult.Type.MISS || hit.m_82425_().equals(t.pos) || t.modems.contains(hit.m_82425_());
+    private static boolean clear(Minecraft mc,Vec3 eye,BlockPos end,Tag t) {
+        var hit=world.clip(new ClipContext(eye,Vec3.atCenterOf(end),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mc.player));
+        return hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(t.pos)||t.modems.contains(hit.getBlockPos());
     }
-    // This stage has the world view pose. Forge 47's AFTER_LEVEL supplies a different stack.
-    @SubscribeEvent public static void view(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || mode != Mode.NEARBY) return;
-        camera = e.getCamera().m_90583_();
-        projection = new Matrix4f(e.getProjectionMatrix()).mul(e.getPoseStack().m_85850_().m_252922_());
+    @SubscribeEvent public static void view(RenderLevelStageEvent event) {
+        if(!(event instanceof RenderLevelStageEvent.AfterLevel)||mode!=Mode.NEARBY)return;
+        var cameraState=event.getLevelRenderState().cameraRenderState;
+        camera=cameraState.pos;
+        projection=new Matrix4f(cameraState.projectionMatrix).mul(event.getModelViewMatrix());
     }
     @SubscribeEvent public static void render(RenderGuiEvent.Post event) {
-        var mc = Minecraft.m_91087_();
-        if (mode == Mode.OFF || world == null || world != mc.f_91073_ || mc.f_91074_ == null ||
-                mc.f_91066_.f_92062_ || mc.f_91080_ != null || tags.isEmpty()) return;
-        GuiGraphics g = event.getGuiGraphics();
-        int w = g.m_280182_(), h = g.m_280206_();
-        var focus = new LinkedHashSet<Tag>();
-        if (mc.f_91077_ instanceof BlockHitResult hit && hit.m_6662_() == HitResult.Type.BLOCK) {
-            var p = hit.m_82425_();
-            if (tags.containsKey(p)) focus.add(tags.get(p));
-            focus.addAll(byModem.getOrDefault(p, List.of()));
+        Minecraft mc=Minecraft.getInstance();
+        if(mode==Mode.OFF||world==null||world!=mc.level||mc.player==null||mc.options.hideGui||mc.screen!=null||tags.isEmpty())return;
+        var g=event.getGuiGraphics();int w=g.guiWidth(),h=g.guiHeight();
+        var focus=new LinkedHashSet<Tag>();
+        if(mc.hitResult instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK) {
+            BlockPos pos=hit.getBlockPos();if(tags.containsKey(pos))focus.add(tags.get(pos));focus.addAll(byModem.getOrDefault(pos,List.of()));
         }
-        List<Layout.Box> busy = new ArrayList<>();
-        busy.add(new Layout.Box(w/2-6,h/2-6,w/2+6,h/2+6));
-        if (!focus.isEmpty()) {
-            List<Line> lines = new ArrayList<>();
-            for (var tag : focus) lines.addAll(tag.lines);
-            int y = h/2+14;
-            for (var line : lines) {
-                if (y+13 > h-30) break;
-                int width = line.width(line.full);
-                var box = new Layout.Box((w-width)/2,y,(w-width)/2+width,y+13);
-                draw(g, box, line.full, line); busy.add(box); y+=14;
-            }
+        List<Layout.Box> busy=new ArrayList<>();busy.add(new Layout.Box(w/2-6,h/2-6,w/2+6,h/2+6));
+        if(!focus.isEmpty()) {
+            List<Line> lines=new ArrayList<>();for(var t:focus)lines.addAll(t.lines);int y=h/2+14;
+            for(var line:lines){if(y+13>h-30)break;int width=line.width(line.full);var box=new Layout.Box((w-width)/2,y,(w-width)/2+width,y+13);draw(g,box,line.full,line);busy.add(box);y+=14;}
         }
-        if (mode != Mode.NEARBY || projection == null) return;
-        for (var t : visible) {
-            if (focus.contains(t)) continue;
-            Vec3 p = t.pos.m_252807_().m_82546_(camera);
-            var xy = Layout.project(projection,p.f_82479_,p.f_82480_,p.f_82481_,w,h);
-            if (xy == null) continue;
-            int width = 0;
-            for (var l : t.lines) width = Math.max(width,l.width(l.brief));
-            var box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
-            boolean compact = box == null;
-            if (compact) {
-                width = 0;
-                for (var l : t.lines) width = Math.max(width,l.width(Layout.numberOnly(l.brief)));
-                box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
-                if (box == null) continue;
-            }
-            busy.add(box);
-            int y = box.top();
-            for (var l : t.lines) {
-                draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact ? Layout.numberOnly(l.brief) : l.brief,l);
-                y+=13;
-            }
-            // Anchor a shifted label back to its device, without drawing across the crosshair.
-            int anchor = Math.max(box.top(), Math.min(box.bottom(),xy.y()));
-            if (Math.abs(anchor-xy.y()) >= 3 && (Math.abs(xy.x()-w/2)>6 || Math.abs(xy.y()-h/2)>24)) {
-                int color = t.lines.get(0).color;
-                g.m_280509_(xy.x(),Math.min(anchor,xy.y()),xy.x()+1,Math.max(anchor,xy.y()),0x99000000|(color&0xffffff));
-                g.m_280509_(xy.x()-1,xy.y()-1,xy.x()+2,xy.y()+2,color);
+        if(mode!=Mode.NEARBY||projection==null)return;
+        for(var t:visible) {
+            if(focus.contains(t))continue;
+            Vec3 p=Vec3.atCenterOf(t.pos).subtract(camera);
+            var xy=Layout.project(projection,p.x,p.y,p.z,w,h);if(xy==null)continue;
+            int width=0;for(var line:t.lines)width=Math.max(width,line.width(line.brief));
+            var box=Layout.place(xy,width,t.lines.size()*13,w,h,busy);boolean compact=box==null;
+            if(compact){width=0;for(var line:t.lines)width=Math.max(width,line.width(Layout.numberOnly(line.brief)));box=Layout.place(xy,width,t.lines.size()*13,w,h,busy);if(box==null)continue;}
+            busy.add(box);int y=box.top();
+            for(var line:t.lines){draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact?Layout.numberOnly(line.brief):line.brief,line);y+=13;}
+            int anchor=Math.max(box.top(),Math.min(box.bottom(),xy.y()));
+            if(Math.abs(anchor-xy.y())>=3&&(Math.abs(xy.x()-w/2)>6||Math.abs(xy.y()-h/2)>24)) {
+                int color=t.lines.get(0).color;g.fill(xy.x(),Math.min(anchor,xy.y()),xy.x()+1,Math.max(anchor,xy.y()),0x99000000|(color&0xffffff));g.fill(xy.x()-1,xy.y()-1,xy.x()+2,xy.y()+2,color);
             }
         }
     }
-    private static void draw(GuiGraphics g, Layout.Box box, String text, Line line) {
-        int x=box.left(), y=box.top(), color=line.color;
-        g.m_280509_(x,y,box.right(),box.bottom(),0xDD0B1420);
-        g.m_280509_(x,y,x+2,box.bottom(),color);
-        if (line.power != Power.NONE) {
-            // 9 x 9 frame, 2 px stroke, aligned to the text regardless of font pack.
-            g.m_280509_(x+6,y+2,x+15,y+11,line.power.color);
-            g.m_280509_(x+8,y+4,x+13,y+9,0xFF0B1420);
-        }
-        g.m_280056_(Minecraft.m_91087_().f_91062_,text,x+6+line.power.gap(),y+2,color,false);
+    private static void draw(net.minecraft.client.gui.GuiGraphicsExtractor g,Layout.Box box,String text,Line line) {
+        int x=box.left(),y=box.top(),color=line.color;g.fill(x,y,box.right(),box.bottom(),0xDD0B1420);g.fill(x,y,x+2,box.bottom(),color);
+        if(line.power!=Power.NONE){g.fill(x+6,y+2,x+15,y+11,line.power.color);g.fill(x+8,y+4,x+13,y+9,0xFF0B1420);}
+        g.text(Minecraft.getInstance().font,text,x+6+line.power.gap(),y+2,color,false);
     }
 }

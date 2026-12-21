@@ -13,15 +13,15 @@
 
 | 项目 | 值 |
 | --- | --- |
-| 频道名 | ccnames:nearby（ResourceLocation，命名空间 ccnames，路径 nearby） |
+| 频道名 | ccnames:nearby（Identifier，命名空间 ccnames，路径 nearby） |
 | 协议版本 | "1" |
-| 协商 | Forge NetworkRegistry.acceptMissingOr("1")，双向；频道缺失不会导致连接断开 |
+| 协商 | NeoForge `RegisterPayloadHandlersEvent`，协议版本 "1"，服务端向客户端 |
 | 消息类 | CCNames.Snapshot |
-| 消息编号 | 0 |
-| 方向 | NetworkDirection.PLAY_TO_CLIENT |
-| 线程 | consumerMainThread；客户端由 ClientLabels 的接收器处理 |
+| 载荷类型 | `CustomPacketPayload.Type`，标识符 `ccnames:nearby` |
+| 方向 | `PayloadRegistrar.playToClient` |
+| 线程 | NeoForge 默认主线程；客户端由 ClientLabels 的接收器处理 |
 
-服务端只向满足条件的连接发送：单人/内置服务器连接（内存连接），或远程客户端已声明 ccnames:nearby 频道。服主不需要让玩家安装本模组；未安装的客户端不会收到该频道快照。
+服务端只向安装并注册该载荷的客户端发送。NeoForge 的非可选载荷要求双方安装本模组，未安装的客户端不会完成该网络注册。
 
 ## 发送条件与扫描范围
 
@@ -39,11 +39,11 @@
 
 | 顺序 | 字段 | 编码 | 说明 |
 | --- | --- | --- | --- |
-| 1 | dimension | ResourceLocation | 快照所属维度 |
+| 1 | dimension | Identifier | 快照所属维度 |
 | 2 | linkCount | VarInt | 连接条数，读取范围 0 到 512 |
 | 3 | links[linkCount] | 重复结构 | 每条连接的调制解调器、面和外设名 |
 | 3.1 | modem | BlockPos | 有线调制解调器所在方块；切片式为线缆方块，整块式为调制解调器本体 |
-| 3.2 | side | 无符号字节 | 外设暴露的面，为 Minecraft 1.20.1 Direction 枚举的序号 0 到 5 |
+| 3.2 | side | 无符号字节 | 外设暴露的面，为 Minecraft 26.1.2 Direction 枚举的序号 0 到 5 |
 | 3.3 | name | String，最多 128 字符 | 实时外设本地名，如 chest_7 |
 | 4 | turtleCount | VarInt | 仅当海龟表非空时写入；读取范围 0 到 512；没有尾部数据时视为 0 |
 | 5 | turtles[turtleCount] | 重复结构 | 每项为一只海龟的状态 |
@@ -63,7 +63,7 @@
 - 1.0.0 与 1.0.1 服务端只发送第 1 到 3 段。1.0.2 客户端读取时因为缓冲区没有剩余数据，得到空海龟表；不会把“没有状态”推断为关机，而是不画供电框。
 - 1.0.2 服务端在海龟表非空时追加第 4、5 段；为空时只发送前缀，因此仅有连接列表的快照可由旧服务端发出，也可由没有海龟状态的 1.0.2 服务端发出。归档测试只验证“1.0.2 客户端读取旧版前缀”，不声称旧客户端能完整处理带海龟状态的 1.0.2 新快照。
 - 频道协议版本字符串仍为 "1"，1.0.0、1.0.1、1.0.2 共用一个频道和消息编号。
-- 读取端校验：linkCount 与 turtleCount 均须在 0 到 512 之间；face 小于 Direction 枚举长度；海龟位置不重复。违反时抛出 IllegalArgumentException，由 Forge 网络层处理为解码/连接错误。
+- 读取端校验：linkCount 与 turtleCount 均须在 0 到 512 之间；face 小于 Direction 枚举长度；海龟位置不重复。违反时抛出 IllegalArgumentException，由 NeoForge 网络层处理为解码错误。
 - 名字解码使用 String 最大长度 128 的限制，服务端发送时也只采集不超过 128 字符的实时名字。
 
 ## 客户端状态与供电判定
@@ -80,7 +80,7 @@
 
 - 频道只读、只由服务端发往客户端；协议中没有写入请求。服务端不会下发容器物品、终端屏幕、聊天内容或玩家背包。
 - 同步范围由服务端按 20 格距离决定；不按墙体遮挡、领地或权限过滤。客户端只在本地做遮挡与可视检测，不能阻止已安装模组的客户端读取快照内容。
-- 该快照不具备额外访问控制，安全性依赖 Minecraft 和 Forge 的连接身份与网络传输。不要把本频道当作保护游戏内数据的机制。
+- 该快照不具备额外访问控制，安全性依赖 Minecraft 和 NeoForge 的连接身份与网络传输。不要把本载荷当作保护游戏内数据的机制。
 - 非官方服务器或模组可以自行发送构造的快照；客户端会做维度、连接与长度/编号校验，但不会验证服务端身份。请只在可信环境使用。
 
 ## 相关源码
