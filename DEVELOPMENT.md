@@ -39,7 +39,8 @@ Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 1.101.4 依赖来�
 - `build`：通过，生成 1.19.2 Forge 重映射 JAR。
 - `selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
 - JAR 检查：已生成 `cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`。内含 1.19.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE`。
-- `runClient` 和 `runServer`：尚未进行真实游戏交互验收。
+- `runClient`：已进入 Forge、CC:Tweaked 资源加载和渲染初始化，日志中未发现 `ccnames` 加载异常，随后手动中断进程。
+- `runServer`：已进入 Forge 服务端启动流程，因开发目录没有 `eula.txt` 而按 Minecraft 规则停止，尚未进入世界加载阶段。
 - 实际游戏世界中的标签渲染、按键切换、远程联机行为仍需验收，不在上述自动化结果之内。
 
 ## 分支与工作树
