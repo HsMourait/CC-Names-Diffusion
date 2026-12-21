@@ -1,27 +1,27 @@
 modLoader="javafml"
-loaderVersion="[47,48)"
+loaderVersion="[1,)"
 license="MIT"
 [[mods]]
 modId="ccnames"
-version="1.0.2"
+version="${mod_version}"
 displayName="CC Names | CC 编号牌"
 displayTest="IGNORE_ALL_VERSION"
-description='''Nearby CC computers, turtles and wired peripherals. Optional server-side name sync.'''
+description='''${mod_description}'''
 [[dependencies.ccnames]]
-modId="forge"
+modId="neoforge"
 mandatory=true
-versionRange="[47.4.10,48)"
+versionRange="[${neo_version},21.2)"
 ordering="NONE"
 side="BOTH"
 [[dependencies.ccnames]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.1]"
+versionRange="[${minecraft_version}]"
 ordering="NONE"
 side="BOTH"
 [[dependencies.ccnames]]
 modId="computercraft"
 mandatory=true
-versionRange="[1.120.0],[1.120.2]"
+versionRange="[1.122.0]"
 ordering="AFTER"
 side="BOTH"

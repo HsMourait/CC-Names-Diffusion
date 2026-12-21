@@ -4,6 +4,10 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+/.gradle/
+/build/
+/logs/
+/run/
 dev/*.txt
 dev/*.api
 dev/names.txt
