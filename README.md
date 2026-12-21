@@ -8,12 +8,15 @@ CC Names: Diffusion 是 CC Names 的移植版本，为附近的 CC:Tweaked 电�
 | --- | --- | --- | --- | --- |
 | `main` | Minecraft 1.20.1 | Forge | 1.120.0 或 1.120.2 | 17 |
 | `mc/1.18.2-forge` | Minecraft 1.18.2 | Forge 40.3.0 | 1.101.3 | 17 |
+| `mc/1.19.2-forge` | Minecraft 1.19.2 | Forge 43.5.0 | 1.101.4 | 17 |
+| `mc/1.21.1-neoforge` | Minecraft 1.21.1 | NeoForge | 1.122.0 | 21 |
+| `mc/26.1.2-neoforge` | Minecraft 26.1.2 | NeoForge | 1.120.0 | 25 |
 
-本工作树对应 `mc/1.18.2-forge`。每个版本使用独立的 Git worktree，共用同一个仓库和对象库。这样可以同时打开不同版本的源码，提交仍各自落在当前分支。
+本工作树对应 `mc/1.19.2-forge`。每个版本使用独立的 Git worktree，共用同一个仓库和对象库。这样可以同时打开不同版本的源码，提交仍各自落在当前分支。
 
 ```powershell
 git worktree list
-git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
+git worktree add "..\Work-1.19.2-Forge" -b mc/1.19.2-forge mc/1.18.2-forge
 ```
 
 以上创建命令从 `Work-1.20.1-Forge` 工作树执行。如果分支已存在，省略 `-b` 并直接指定分支。移除工作树前请先提交或妥善保存未提交改动，然后运行 `git worktree remove <路径>`。不要在两个工作树中同时检出同一个分支。
@@ -35,7 +38,7 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 .\gradlew.bat selfTest
 ```
 
-构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`，文件名末尾标注其适配的 CC:Tweaked 版本。JAR 包含 MIT 许可证文本。可用以下任务启动 Forge 开发客户端或服务端：
+构建产物位于 `build/libs/cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`，文件名末尾标注其适配的 CC:Tweaked 版本。JAR 包含 MIT 许可证文本。可用以下任务启动 Forge 开发客户端或服务端：
 
 ```powershell
 .\gradlew.bat runClient
@@ -46,7 +49,7 @@ git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
 
 ## 目录
 
-- `src/main/java/ccnames` 保存 1.18.2 移植源码。
+- `src/main/java/ccnames` 保存 1.19.2 移植源码。
 - `src/main/resources` 保存 Forge 元数据和语言资源。
 - `tests/ccnames` 保存自动化检查。
 - `docs/PROTOCOL.md` 说明客户端与服务端使用的快照格式。

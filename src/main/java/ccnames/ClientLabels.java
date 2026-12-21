@@ -17,13 +17,14 @@ import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderLevelLastEvent;
-import net.minecraftforge.client.ClientRegistry;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -48,8 +49,14 @@ public final class ClientLabels {
     @Mod.EventBusSubscriber(modid=CCNames.ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
     public static final class Setup {
         @SubscribeEvent public static void setup(FMLClientSetupEvent event) {
-            event.enqueueWork(() -> ClientRegistry.registerKeyBinding(KEY));
-            CCNames.receive=ClientLabels::accept;
+            event.enqueueWork(() -> CCNames.receive=ClientLabels::accept);
+        }
+        @SubscribeEvent public static void registerKeys(RegisterKeyMappingsEvent event) {
+            event.register(KEY);
+        }
+        @SubscribeEvent public static void registerOverlay(RegisterGuiOverlaysEvent event) {
+            event.registerAbove(VanillaGuiOverlay.PLAYER_LIST.id(), "labels", (gui, pose, partialTick, width, height) ->
+                render(pose, width, height));
         }
     }
     private static void reset(ClientLevel level) {
@@ -62,7 +69,7 @@ public final class ClientLabels {
         if(world!=mc.level)reset(mc.level);
         snapshot=packet;age=0;dirty=true;
     }
-    private static String tr(String key){return new TranslatableComponent("ccnames."+key).getString();}
+    private static String tr(String key){return Component.translatable("ccnames."+key).getString();}
     @SubscribeEvent public static void tick(TickEvent.ClientTickEvent event) {
         if(event.phase!=TickEvent.Phase.END)return;
         Minecraft mc=Minecraft.getInstance();
@@ -70,7 +77,7 @@ public final class ClientLabels {
         if(world==null||mc.player==null)return;
         while(KEY.consumeClick()) {
             mode=Mode.values()[(mode.ordinal()+1)%Mode.values().length];
-            mc.player.displayClientMessage(new TranslatableComponent("ccnames."+mode.name().toLowerCase(Locale.ROOT)),true);dirty=true;
+            mc.player.displayClientMessage(Component.translatable("ccnames."+mode.name().toLowerCase(Locale.ROOT)),true);dirty=true;
         }
         if(mc.isPaused())return;
         if(snapshot!=null&&++age>100){snapshot=null;dirty=true;}
@@ -127,11 +134,10 @@ public final class ClientLabels {
         Minecraft mc=Minecraft.getInstance();camera=mc.gameRenderer.getMainCamera().getPosition();
         projection=new Matrix4f(event.getProjectionMatrix());projection.multiply(event.getPoseStack().last().pose());
     }
-    @SubscribeEvent public static void render(RenderGameOverlayEvent.Post event) {
+    private static void render(PoseStack pose,int w,int h) {
         Minecraft mc=Minecraft.getInstance();
-        if(event.getType()!=RenderGameOverlayEvent.ElementType.ALL||mode==Mode.OFF||world==null||world!=mc.level||mc.player==null||
+        if(mode==Mode.OFF||world==null||world!=mc.level||mc.player==null||
             mc.options.hideGui||mc.screen!=null||tags.isEmpty())return;
-        PoseStack pose=event.getMatrixStack();int w=event.getWindow().getGuiScaledWidth(),h=event.getWindow().getGuiScaledHeight();
         var focus=new LinkedHashSet<Tag>();
         if(mc.hitResult instanceof BlockHitResult hit&&hit.getType()==HitResult.Type.BLOCK) {
             BlockPos pos=hit.getBlockPos();if(tags.containsKey(pos))focus.add(tags.get(pos));focus.addAll(byModem.getOrDefault(pos,List.of()));

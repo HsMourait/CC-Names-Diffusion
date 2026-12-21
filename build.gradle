@@ -9,6 +9,7 @@ base { archivesName = 'cc-names-diffusion' }
 
 repositories {
     maven { url = 'https://squiddev.cc/maven' }
+    maven { url = 'https://api.modrinth.com/maven' }
     mavenCentral()
 }
 
@@ -24,7 +25,7 @@ legacyForge {
 }
 
 dependencies {
-    modImplementation 'org.squiddev:cc-tweaked-1.18.2:1.101.3'
+    modImplementation 'maven.modrinth:gu7yAYhd:6sOV3urJ'
 }
 
 processResources {
@@ -60,7 +61,7 @@ tasks.named('test') {
 
 tasks.register('selfTest', JavaExec) {
     group = 'verification'
-    description = 'Runs protocol, display-layout and status checks for the 1.18.2 port'
+    description = 'Runs protocol, display-layout and status checks for the 1.19.2 port'
     dependsOn tasks.named('testClasses')
     classpath = sourceSets.test.runtimeClasspath + tasks.named('compileJava').get().classpath
     mainClass = 'ccnames.Checks'

@@ -2,12 +2,12 @@
 
 ## 目标环境
 
-- Minecraft 1.18.2
-- Minecraft Forge 40.3.0
-- CC:Tweaked 1.101.3
+- Minecraft 1.19.2
+- Minecraft Forge 43.5.0
+- CC:Tweaked 1.101.4
 - JDK 17
 
-依赖版本在 `gradle.properties` 和 `src/main/resources/META-INF/mods.toml` 中声明。源码使用 CC:Tweaked 的内部实现类，因此当前仅声明并验证 CC:Tweaked 1.101.3。
+依赖版本在 `gradle.properties` 和 `src/main/resources/META-INF/mods.toml` 中声明。源码使用 CC:Tweaked 的内部实现类，因此当前仅声明并验证 CC:Tweaked 1.101.4。
 
 ## 构建
 
@@ -18,9 +18,9 @@
 .\gradlew.bat selfTest
 ```
 
-Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 依赖来自官方 Maven 仓库 `https://squiddev.cc/maven`，不需要把 JAR 复制到仓库。
+Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 1.101.4 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，不需要把 JAR 复制到仓库。CC:Tweaked 官方 Maven 的 1.19.2 列表没有 1.101.4，因此本分支固定使用 Modrinth 上的对应构建。
 
-产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
+产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
 
 ## 自动化检查
 
@@ -35,26 +35,26 @@ Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 依赖来自官方
 
 ## 当前验证记录
 
-- `compileJava`：通过，JDK 17，目标 Forge 40.3.0 与 CC:Tweaked 1.101.3。
-- `clean build selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
-- JAR 检查：已生成 `cc-names-diffusion-1.0.2+1.18.2-1.101.3.jar`。内含 1.18.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE`。
-- `runClient`：更新版本号后重新运行。开发客户端进入资源加载和纹理初始化阶段，随后手动关闭，未进入世界做交互测试。
-- `runServer`：在本地开发目录设置 `eula=true` 后通过。Forge 40.3.0 与 Minecraft 1.18.2 完成服务器初始化、世界生成并进入 `Done` 状态，随后手动停止服务器。
+- `compileJava`：通过，JDK 17，目标 Forge 43.5.0 与 CC:Tweaked 1.101.4。
+- `build`：通过，生成 1.19.2 Forge 重映射 JAR。
+- `selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
+- JAR 检查：已生成 `cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`。内含 1.19.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE`。
+- `runClient` 和 `runServer`：尚未进行真实游戏交互验收。
 - 实际游戏世界中的标签渲染、按键切换、远程联机行为仍需验收，不在上述自动化结果之内。
 
 ## 分支与工作树
 
-仓库使用版本分支隔离 Minecraft 和加载器 API。`main` 保存 1.20.1 Forge，`mc/1.18.2-forge` 保存本移植版本。推荐将工作树并列放在仓库目录下，避免把一个版本的构建输出混入另一个版本。以下检查命令从 `Work-1.20.1-Forge` 工作树运行。
+仓库使用版本分支隔离 Minecraft 和加载器 API。`main` 保存 1.20.1 Forge，`mc/1.18.2-forge`、`mc/1.19.2-forge`、`mc/1.21.1-neoforge` 和 `mc/26.1.2-neoforge` 分别保存对应版本。推荐将工作树并列放在仓库目录下，避免把一个版本的构建输出混入另一个版本。以下检查命令从 `Work-1.20.1-Forge` 工作树运行。
 
 ```powershell
 git worktree list
-git -C "..\Work-1.18.2-Forge" status
+git -C "..\Work-1.19.2-Forge" status
 ```
 
 从 `Work-1.20.1-Forge` 工作树创建此分支的并列工作树时，先确认分支不存在：
 
 ```powershell
-git worktree add "..\Work-1.18.2-Forge" -b mc/1.18.2-forge main
+git worktree add "..\Work-1.19.2-Forge" -b mc/1.19.2-forge mc/1.18.2-forge
 ```
 
 对于已存在的分支，使用 `git worktree add <路径> <分支名>`。在工作树内执行 Git 命令只会操作该工作树当前分支。提交前确认 `git branch --show-current` 和 `git status`。
