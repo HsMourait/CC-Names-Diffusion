@@ -20,8 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.chunk.ChunkSource;
@@ -30,14 +29,13 @@ import net.minecraft.world.level.chunk.LevelChunk;
 public final class CCNames implements ModInitializer {
     static final String ID = "ccnames";
     static final int RANGE = 20, MAX_LINKS = 512, MAX_TURTLES = 512, MAX_NAME = 128;
-    static final ResourceLocation CHANNEL = ResourceLocation.fromNamespaceAndPath(ID, "nearby");
     private final Map<ServerPlayer, Snapshot> previous = new WeakHashMap<>();
 
     @Override
     public void onInitialize() {
-        PayloadTypeRegistry.playS2C().register(Snapshot.TYPE, Snapshot.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Snapshot.TYPE, Snapshot.STREAM_CODEC);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (ServerLevel level : server.getAllLevels()) {
+            for (var level : server.getAllLevels()) {
                 for (ServerPlayer player : level.players()) onPlayerTick(player);
             }
         });
@@ -47,16 +45,16 @@ public final class CCNames implements ModInitializer {
         BlockPos device() { return modem.relative(side); }
     }
     record TurtlePower(int id, boolean on) {}
-    record Snapshot(ResourceLocation dimension, List<Link> links, Map<BlockPos, TurtlePower> turtles) implements CustomPacketPayload {
-        static final Type<Snapshot> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(ID, "nearby"));
+    record Snapshot(Identifier dimension, List<Link> links, Map<BlockPos, TurtlePower> turtles) implements CustomPacketPayload {
+        static final Type<Snapshot> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ID, "nearby"));
         static final StreamCodec<FriendlyByteBuf, Snapshot> STREAM_CODEC = new StreamCodec<>() {
             @Override public Snapshot decode(FriendlyByteBuf buffer) { return read(buffer); }
             @Override public void encode(FriendlyByteBuf buffer, Snapshot value) { value.write(buffer); }
         };
-        Snapshot(ResourceLocation dimension, List<Link> links) { this(dimension, links, Map.of()); }
+        Snapshot(Identifier dimension, List<Link> links) { this(dimension, links, Map.of()); }
         @Override public Type<Snapshot> type() { return TYPE; }
         void write(FriendlyByteBuf buf) {
-            buf.writeResourceLocation(dimension).writeVarInt(links.size());
+            buf.writeIdentifier(dimension).writeVarInt(links.size());
             for (Link link : links) {
                 buf.writeBlockPos(link.modem).writeByte(link.side.ordinal());
                 buf.writeUtf(link.name, MAX_NAME);
@@ -66,7 +64,7 @@ public final class CCNames implements ModInitializer {
             turtles.forEach((pos, power) -> buf.writeBlockPos(pos).writeVarInt(power.id).writeBoolean(power.on));
         }
         static Snapshot read(FriendlyByteBuf buf) {
-            var dimension = buf.readResourceLocation();
+            var dimension = buf.readIdentifier();
             int size = buf.readVarInt();
             if (size < 0 || size > MAX_LINKS) throw new IllegalArgumentException("Invalid CC link count");
             var result = new ArrayList<Link>(size);
@@ -127,15 +125,14 @@ public final class CCNames implements ModInitializer {
                 add(links, be.getBlockPos(), face, modem);
         } else if (be instanceof WiredModemFullBlockEntity full && active(full)) {
             for (Direction face : Direction.values()) {
-                var modem = full.getPeripheral(face);
-                if (modem != null) add(links, be.getBlockPos(), face, modem);
+                if (full.getPeripheral(face) instanceof WiredModemPeripheral modem) add(links, be.getBlockPos(), face, modem);
             }
         }
     }
 
     private void onPlayerTick(ServerPlayer player) {
         if (player.tickCount % 10 != 0) return;
-        var level = player.serverLevel();
+        var level = player.level();
         var links = new ArrayList<Link>();
         var turtles = new HashMap<BlockPos, TurtlePower>();
         nearby(level.getChunkSource(), player.blockPosition(), be -> {
@@ -145,7 +142,7 @@ public final class CCNames implements ModInitializer {
                 turtles.put(turtle.getBlockPos(), new TurtlePower(turtle.getComputerID(), live != null && live.isOn()));
             } else collect(be, links);
         });
-        var packet = new Snapshot(level.dimension().location(), List.copyOf(links), Map.copyOf(turtles));
+        var packet = new Snapshot(level.dimension().identifier(), List.copyOf(links), Map.copyOf(turtles));
         if (!packet.equals(previous.put(player, packet)) || player.tickCount % 60 == 0) {
             if (ServerPlayNetworking.canSend(player, Snapshot.TYPE)) ServerPlayNetworking.send(player, packet);
         }

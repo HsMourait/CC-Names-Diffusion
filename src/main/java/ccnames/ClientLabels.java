@@ -17,18 +17,21 @@ import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -37,7 +40,8 @@ import org.joml.Matrix4f;
 
 public final class ClientLabels implements ClientModInitializer {
     private static final int COMPUTER = 0xFF89D6FF, TURTLE = 0xFF83F5BC, LINK = 0xFFFFD084, UNKNOWN = 0xFFB2BDCB;
-    private static final KeyMapping KEY = new KeyMapping("key.ccnames.mode", 297, "category.ccnames");
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(CCNames.ID, "category"));
+    private static final KeyMapping KEY = new KeyMapping("key.ccnames.mode", 297, CATEGORY);
     private enum Mode { NEARBY, FOCUS, OFF }
     private static Mode mode = Mode.NEARBY;
     private static ClientLevel world;
@@ -52,15 +56,16 @@ public final class ClientLabels implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        KeyBindingHelper.registerKeyBinding(KEY);
+        KeyMappingHelper.registerKeyMapping(KEY);
         ClientTickEvents.END_CLIENT_TICK.register(ClientLabels::tick);
         ClientPlayNetworking.registerGlobalReceiver(CCNames.Snapshot.TYPE, (packet, context) -> {
             var client = context.client();
             var connection = client.getConnection().getConnection();
             client.execute(() -> accept(packet, connection));
         });
-        WorldRenderEvents.AFTER_ENTITIES.register(ClientLabels::view);
-        HudRenderCallback.EVENT.register((graphics, tickDelta) -> render(graphics));
+        LevelRenderEvents.END_EXTRACTION.register(ClientLabels::view);
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR,
+            Identifier.fromNamespaceAndPath(CCNames.ID, "labels"), ClientLabels::render);
     }
 
     private static void reset(ClientLevel level) {
@@ -75,7 +80,7 @@ public final class ClientLabels implements ClientModInitializer {
     private static void accept(CCNames.Snapshot packet, Connection connection) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.getConnection() == null || mc.getConnection().getConnection() != connection ||
-            !mc.level.dimension().location().equals(packet.dimension())) return;
+            !mc.level.dimension().identifier().equals(packet.dimension())) return;
         if (world != mc.level) reset(mc.level);
         snapshot = packet;
         age = 0;
@@ -88,7 +93,7 @@ public final class ClientLabels implements ClientModInitializer {
         if (world == null || mc.player == null) return;
         while (KEY.consumeClick()) {
             mode = Mode.values()[(mode.ordinal() + 1) % Mode.values().length];
-            mc.player.displayClientMessage(Component.translatable("ccnames." + mode.name().toLowerCase(Locale.ROOT)), true);
+            mc.player.sendOverlayMessage(Component.translatable("ccnames." + mode.name().toLowerCase(Locale.ROOT)));
             dirty = true;
         }
         if (mc.isPaused()) return;
@@ -142,7 +147,7 @@ public final class ClientLabels implements ClientModInitializer {
             }
         });
         if (mode == Mode.FOCUS) { visible = List.of(); return; }
-        Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+        Vec3 eye = mc.gameRenderer.getMainCamera().position();
         var ordered = new ArrayList<>(tags.values());
         ordered.sort(Comparator.comparingDouble(t -> eye.distanceToSqr(Vec3.atCenterOf(t.pos))));
         var result = new ArrayList<Tag>();
@@ -154,13 +159,14 @@ public final class ClientLabels implements ClientModInitializer {
         return hit.getType() == HitResult.Type.MISS || hit.getBlockPos().equals(t.pos) || t.modems.contains(hit.getBlockPos());
     }
 
-    private static void view(WorldRenderContext event) {
+    private static void view(LevelExtractionContext event) {
         if (mode != Mode.NEARBY) return;
-        camera = event.camera().getPosition();
-        projection = new Matrix4f(event.projectionMatrix()).mul(event.matrixStack().last().pose());
+        var cameraState = event.levelState().cameraRenderState;
+        camera = cameraState.pos;
+        projection = new Matrix4f(cameraState.projectionMatrix).mul(cameraState.viewRotationMatrix);
     }
 
-    private static void render(GuiGraphics g) {
+    private static void render(GuiGraphicsExtractor g, DeltaTracker tickDelta) {
         Minecraft mc = Minecraft.getInstance();
         if (mode == Mode.OFF || world == null || world != mc.level || mc.player == null || mc.options.hideGui || mc.screen != null || tags.isEmpty()) return;
         int w = g.guiWidth(), h = g.guiHeight();
@@ -215,7 +221,7 @@ public final class ClientLabels implements ClientModInitializer {
             }
         }
     }
-    private static void draw(GuiGraphics g, Layout.Box box, String text, Line line) {
+    private static void draw(GuiGraphicsExtractor g, Layout.Box box, String text, Line line) {
         int x = box.left(), y = box.top(), color = line.color;
         g.fill(x, y, box.right(), box.bottom(), 0xDD0B1420);
         g.fill(x, y, x + 2, box.bottom(), color);
@@ -223,6 +229,6 @@ public final class ClientLabels implements ClientModInitializer {
             g.fill(x + 6, y + 2, x + 15, y + 11, line.power.color);
             g.fill(x + 8, y + 4, x + 13, y + 9, 0xFF0B1420);
         }
-        g.drawString(Minecraft.getInstance().font, text, x + 6 + line.power.gap(), y + 2, color, false);
+        g.text(Minecraft.getInstance().font, text, x + 6 + line.power.gap(), y + 2, color, false);
     }
 }

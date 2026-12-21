@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = 'cc-names-diffusion-1.21.1-fabric'
+rootProject.name = 'cc-names-diffusion-26.1.2-fabric'

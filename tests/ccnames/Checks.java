@@ -7,7 +7,7 @@ import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 
 public final class Checks {
@@ -55,7 +55,7 @@ public final class Checks {
     }
 
     private static void packets() {
-        var dimension = ResourceLocation.fromNamespaceAndPath("minecraft", "overworld");
+        var dimension = Identifier.fromNamespaceAndPath("minecraft", "overworld");
         var position = new BlockPos(-88, -34, 1337);
         var links = new ArrayList<CCNames.Link>();
         for (var face : Direction.values()) {
@@ -84,20 +84,20 @@ public final class Checks {
             full.write(buffer);
             assert CCNames.Snapshot.read(buffer).equals(full) && !buffer.isReadable();
 
-            buffer.writeResourceLocation(dimension).writeVarInt(0);
+            buffer.writeIdentifier(dimension).writeVarInt(0);
             assert CCNames.Snapshot.read(buffer).turtles().isEmpty();
 
-            buffer.writeResourceLocation(dimension).writeVarInt(0).writeVarInt(CCNames.MAX_TURTLES + 1);
+            buffer.writeIdentifier(dimension).writeVarInt(0).writeVarInt(CCNames.MAX_TURTLES + 1);
             expectInvalid(buffer);
-            buffer.writeResourceLocation(dimension).writeVarInt(CCNames.MAX_LINKS + 1);
+            buffer.writeIdentifier(dimension).writeVarInt(CCNames.MAX_LINKS + 1);
             expectInvalid(buffer);
 
-            buffer.writeResourceLocation(dimension).writeVarInt(0).writeVarInt(2);
+            buffer.writeIdentifier(dimension).writeVarInt(0).writeVarInt(2);
             buffer.writeBlockPos(position).writeVarInt(1).writeBoolean(true);
             buffer.writeBlockPos(position).writeVarInt(2).writeBoolean(false);
             expectInvalid(buffer);
 
-            buffer.writeResourceLocation(dimension).writeVarInt(1).writeBlockPos(position)
+            buffer.writeIdentifier(dimension).writeVarInt(1).writeBlockPos(position)
                 .writeByte(Direction.values().length);
             expectInvalid(buffer);
         } finally {

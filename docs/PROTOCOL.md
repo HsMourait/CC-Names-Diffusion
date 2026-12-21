@@ -14,7 +14,7 @@
 | --- | --- |
 | 频道名 | ccnames:nearby |
 | 方向 | 服务端到客户端 |
-| 注册 API | Fabric `ServerPlayNetworking` 与 `ClientPlayNetworking` |
+| 注册 API | Fabric `ServerPlayNetworking`、`ClientPlayNetworking` 与 `PayloadTypeRegistry.clientboundPlay()` |
 | 缓冲区 | Minecraft `FriendlyByteBuf` |
 
 服务端检查客户端是否可发送 `ccnames:nearby`，没有安装本模组的客户端不会收到该快照。
@@ -28,11 +28,11 @@
 
 ## 快照二进制格式
 
-编码使用 `FriendlyByteBuf`，字段顺序如下。
+编码使用 `FriendlyByteBuf`，字段顺序如下。26.1.2 的官方类型名为 `Identifier`。
 
 | 顺序 | 字段 | 编码 |
 | --- | --- | --- |
-| 1 | dimension | ResourceLocation |
+| 1 | dimension | Identifier |
 | 2 | linkCount | VarInt，范围 0 到 512 |
 | 3 | links | modem BlockPos、side 无符号字节、name 字符串 |
 | 4 | turtleCount | 可选 VarInt，范围 0 到 512 |

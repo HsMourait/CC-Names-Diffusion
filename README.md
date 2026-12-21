@@ -2,7 +2,7 @@
 
 CC Names: Diffusion 为附近的 CC:Tweaked 电脑、海龟和有线调制解调器显示编号、外设名称与供电状态。
 
-本分支适配 Minecraft 1.21.1、Fabric Loader 0.16.14、Fabric API 0.116.19 和 CC:Tweaked 1.122.0，使用 Java 25 构建，生成 Java 21 字节码。源码调用了 CC:Tweaked 的 `shared` 内部实现类，因此依赖范围固定为 CC:T 1.122.0。
+本分支适配 Minecraft 26.1.2、Fabric Loader 0.20.1、Fabric API 0.155.5+26.1.2 和 CC:Tweaked 1.120.0。26.1.2 使用非混淆 Minecraft，项目采用 Fabric Loom 1.20.2 的非混淆插件，使用 JDK 25 构建。
 
 ## 功能
 
@@ -21,7 +21,7 @@ CC Names: Diffusion 为附近的 CC:Tweaked 电脑、海龟和有线调制解调
 .\gradlew.bat selfTest
 ```
 
-产物位于 `build/libs/ccnames-1.0.2+1.21.1-fabric-1.122.0.jar`。可以使用 `runClient` 和 `runServer` 启动 Fabric 开发环境。真实游戏内的渲染、多人连接和移动海龟仍需手动验收。
+产物位于 `build/libs/ccnames-1.0.2+26.1.2-fabric-1.120.0.jar`。可以使用 `runClient` 和 `runServer` 启动 Fabric 开发环境。真实游戏内的渲染、多人连接和移动海龟仍需手动验收。
 
 `selfTest` 覆盖投影与布局、电源状态、六面有线调制解调器、快照封包往返、旧快照读取和输入边界。
 
@@ -35,9 +35,9 @@ CC Names: Diffusion 为附近的 CC:Tweaked 电脑、海龟和有线调制解调
 
 ## 分支
 
-仓库为每个 Minecraft 版本和加载器使用独立工作树。当前分支为 `mc/1.21.1-fabric`。相关分支包括 `main`、`mc/1.18.2-forge`、`mc/1.19.2-forge`、`mc/1.20.1-fabric`、`mc/1.21.1-fabric`、`mc/26.1.2-neoforge` 和后续 Fabric 分支。
+仓库为每个 Minecraft 版本和加载器使用独立工作树。当前分支为 `mc/26.1.2-fabric`。相关分支包括 `main`、`mc/1.18.2-forge`、`mc/1.19.2-forge`、`mc/1.20.1-fabric`、`mc/1.21.1-fabric`、`mc/1.21.1-neoforge`、`mc/26.1.2-neoforge` 和后续分支。
 
-Fabric 的 CC:Tweaked 没有可用的 Minecraft 1.19.2 构建，因此 Fabric 移植从 1.20.1 开始。Fabric 1.20.1、1.21.1 与 26.1.2 会沿用这套实现继续处理。
+Fabric 的 CC:Tweaked 没有可用的 Minecraft 1.19.2 构建，因此 Fabric 移植从 1.20.1 开始。Fabric 1.20.1、1.21.1 与 26.1.2 使用相同的功能设计，分别适配对应游戏 API。
 
 ## 许可证
 
