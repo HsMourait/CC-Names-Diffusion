@@ -118,8 +118,8 @@ public final class ClientLabels {
         var hit=world.clip(new ClipContext(eye,Vec3.atCenterOf(end),ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,mc.player));
         return hit.getType()==HitResult.Type.MISS||hit.getBlockPos().equals(t.pos)||t.modems.contains(hit.getBlockPos());
     }
-    @SubscribeEvent public static void view(RenderLevelStageEvent event) {
-        if(!(event instanceof RenderLevelStageEvent.AfterLevel)||mode!=Mode.NEARBY)return;
+    @SubscribeEvent public static void view(RenderLevelStageEvent.AfterLevel event) {
+        if(mode!=Mode.NEARBY)return;
         var cameraState=event.getLevelRenderState().cameraRenderState;
         camera=cameraState.pos;
         projection=new Matrix4f(cameraState.projectionMatrix).mul(event.getModelViewMatrix());
