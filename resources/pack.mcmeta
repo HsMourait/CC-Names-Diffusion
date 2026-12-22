@@ -1,6 +1,13 @@
 {
   "pack": {
-    "pack_format": 15,
+    "min_format": [
+      84,
+      0
+    ],
+    "max_format": [
+      84,
+      0
+    ],
     "description": "CC Names"
   }
 }
