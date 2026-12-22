@@ -1,15 +1,21 @@
 # 更新日志
 
-## [1.0.2+1.20.1-fabric]
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的格式。
 
-### 新增
+## [1.0.2] - 2026-12-22
 
-- 增加 Minecraft 1.20.1 Fabric 移植分支。
-- 使用 Fabric Loader、Fabric API 和 Fabric Networking API 替换 Forge/NeoForge 入口与网络注册。
-- 保留电脑、海龟、有线外设标签和供电状态显示。
+### Added
 
-### 验证
+- 移植到 Minecraft 1.20.1、Fabric Loader 0.16.14、Fabric API 0.92.13+1.20.1、CC:Tweaked 1.122.0 和 Java 17。
+- 保留附近标签、准星详情、有线外设名称同步、电脑与海龟供电状态以及 F8 显示模式。
+- 添加覆盖布局、电源状态、封包往返、旧快照兼容和边界条件的 `selfTest`。
 
-- Java 17 下通过 `compileJava` 与 `compileTestJava`。
-- `selfTest` 通过投影、布局、电源、封包和边界检查。
-- 完整 `build` 与游戏内 `runClient`、`runServer` 验收在提交前执行。
+### Changed
+
+- 构建版本为 `1.0.2+1.20.1-fabric-1.122.0`，末尾版本号对应 CC:Tweaked。
+- 通过 Fabric 的自定义网络频道同步外设名称和海龟供电状态。
+- 开发环境从 CC:Tweaked 提取 Cobalt 等嵌套运行库。
+
+### Verification
+
+- 已通过构建和自动化自测。客户端标签显示和多人联机仍待实测。
