@@ -1,16 +1,21 @@
 # 更新日志
 
-## [1.0.2+26.1.2-fabric]
+本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的格式。
 
-### 新增
+## [1.0.2] - 2026-12-22
 
-- 增加 Minecraft 26.1.2 Fabric 移植分支。
-- 使用非混淆 Fabric Loom、Fabric Loader、Fabric API 和 Fabric Networking API。
-- 适配 26.1.2 的 Payload、渲染状态、新 HUD 提取和按键映射 API。
-- 保留电脑、海龟、有线外设标签和供电状态显示。
+### Added
 
-### 验证
+- 移植到 Minecraft 26.1.2、Fabric Loader 0.20.1、Fabric API 0.155.5+26.1.2、CC:Tweaked 1.120.0 和 Java 25。
+- 保留附近标签、准星详情、有线外设名称同步、电脑与海龟供电状态以及 F8 显示模式。
+- 添加覆盖布局、电源状态、封包往返、旧快照兼容和边界条件的 `selfTest`。
 
-- JDK 25 下通过 `compileJava` 与 `compileTestJava`。
-- `selfTest` 通过投影、布局、电源、封包和边界检查。
-- 完整 `build` 通过，已成功运行 `runServer` 并加载 CC:T 1.120.0。
+### Changed
+
+- 构建版本为 `1.0.2+26.1.2-fabric-1.120.0`，末尾版本号对应 CC:Tweaked。
+- 使用非混淆 Fabric Loom 构建，适配新版按键映射、相机渲染状态和 HUD 提取接口。
+- 开发环境从 CC:Tweaked 提取 Cobalt 等嵌套运行库。
+
+### Verification
+
+- 已通过构建和自动化自测。客户端标签显示和多人联机仍待实测。
