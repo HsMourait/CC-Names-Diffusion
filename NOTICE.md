@@ -2,7 +2,7 @@
 
 ## 项目
 
-CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支适配 Minecraft 1.21.1 Fabric。仓库：https://github.com/xiaofuwill/CC-Names
+CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支适配 Minecraft 1.21.1 Fabric。移植仓库为 [CC Names: Diffusion](https://github.com/HsMourait/CC-Names-Diffusion)，原项目为 [CC Names](https://github.com/xiaofuwill/CC-Names)。
 
 ## AI 开发声明
 
@@ -24,6 +24,8 @@ CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支�
 
 上述名称和项目归其各自权利人所有。CC Names 与 Mojang、Microsoft、Fabric、CC:Tweaked 没有隶属、赞助或背书关系，也未获得其官方认可。
 
+模组 JAR 内嵌 NightConfig 的 `core` 与 `toml` 3.8.3 运行库，各组件适用各自的许可证。
+
 ## 代码依赖说明
 
-源码调用 CC:Tweaked 的 `shared` 内部实现类，用于读取有线调制解调器和电脑方块实体状态。这是当前分支限定 CC:T 1.122.0 的原因。
+源码调用 CC:Tweaked 的 `shared` 内部实现类，用于读取有线调制解调器和电脑方块实体状态。本分支使用 CC:T 1.122.0 验证，其他版本的兼容性取决于其内部接口。

@@ -11,6 +11,81 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 public final class Checks {
+    private static void visibility() {
+        var mode=Layout.Mode.THROUGH;
+        assert mode.nearby() && mode.includes(true) && mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.VISIBLE && mode.nearby() && !mode.includes(true) && mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.FOCUS && !mode.nearby() && !mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.OFF && !mode.nearby() && !mode.includes(true);
+        assert mode.next()==Layout.Mode.THROUGH;
+        assert Layout.opacity(true,0)==204 && Layout.opacity(true,2)==204;
+        assert Layout.opacity(true,11)==128 && Layout.opacity(true,20)==51 && Layout.opacity(true,30)==51;
+        int previous=255;
+        for (int i=0;i<=300;i++) {
+            double d=i/10.0;
+            assert Layout.opacity(false,d)==255;
+            int alpha=Layout.opacity(true,d);
+            assert alpha<=previous && alpha>=51;
+            previous=alpha;
+            for (int color : new int[]{0xFFFF9148,0xDD0B1420,0xAD07101C,0xFF56F58A,0xFF9DA4AF}) {
+                assert Layout.fade(color,255)==color;
+                int faded=Layout.fade(color,alpha);
+                assert (faded & 0xffffff)==(color & 0xffffff);
+                assert (faded>>>24)==Math.round((color>>>24)*alpha/255f);
+            }
+        }
+        assert Layout.priority(false,19,true,2)<0;
+        assert Layout.priority(true,2,false,19)>0;
+        assert Layout.priority(true,2,true,19)<0 && Layout.priority(false,19,false,2)>0;
+        System.out.println("PASS: four F8 modes, occlusion, 301 fade samples, ARGB, visible-first label order");
+    }
+
+    private static void outlines() {
+        var matrix=new Matrix4f().perspective((float)Math.toRadians(90),2,.05f,100);
+        var outline=new Outline();
+        var box=new net.minecraft.world.phys.AABB(-.5,-.5,-.5,.5,.5,.5);
+        var edges=new ArrayList<float[]>();
+        Outline.Stroke sink=(x,y,u,v,color)->{
+            assert color==123;
+            for (float c : new float[]{x,u}) assert c>=-.01 && c<=640.01 : c;
+            for (float c : new float[]{y,v}) assert c>=-.01 && c<=320.01 : c;
+            edges.add(new float[]{x,y,u,v});
+        };
+        int top=outline.project(matrix,box,0,0,-4,640,320,123,sink);
+        assert edges.size()==4 && top==137 : edges.size()+" "+top;
+        var p=new Layout.Point(320,160);
+        var label=Layout.placeLabel(p,top,60,13,640,320,List.of());
+        assert label.bottom()==top-2 && label.right()-label.left()==60;
+        var second=Layout.placeLabel(p,top,60,13,640,320,List.of(label));
+        assert second!=null && !second.touches(label);
+        edges.clear();
+        outline.project(matrix,box,1,1,-4,640,320,123,sink);
+        assert edges.size()==6 : edges.size(); // silhouette, not hidden internal edges
+        edges.clear();
+        outline.project(matrix,box,0,0,4,640,320,123,sink);
+        outline.project(matrix,box,0,0,-110,640,320,123,sink);
+        outline.project(matrix,box,50,0,-4,640,320,123,sink);
+        outline.project(matrix,box,0,0,0,640,320,123,sink);
+        assert edges.isEmpty();
+        outline.project(matrix,box,8,0,-4,640,320,123,sink);
+        assert !edges.isEmpty(); // center at viewport edge, partially visible
+        edges.clear();
+        outline.project(matrix,box,.55,0,-.35,640,320,123,sink);
+        assert !edges.isEmpty(); // straddles the camera plane
+        var random=new Random(101);
+        for (int i=0;i<2000;i++) {
+            edges.clear();
+            var view=new Matrix4f(matrix).rotateY(random.nextFloat()*6.28f).rotateX(random.nextFloat()*3.14f);
+            outline.project(view,box,random.nextDouble()*6-3,random.nextDouble()*6-3,
+                    random.nextDouble()*6-3,640,320,123,sink);
+            assert edges.size()<=6;
+        }
+        System.out.println("PASS: silhouettes, top labels, viewport/near clipping, 2000 camera transforms");
+    }
+
     private static void layout() {
         Matrix4f identity = new Matrix4f().identity();
         var center = Layout.project(identity, 0, 0, 0, 640, 320);
@@ -115,10 +190,13 @@ public final class Checks {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
+        visibility();
         layout();
+        outlines();
         power();
         packets();
+        MemoryChecks.run();
         System.out.println("All CC Names: Diffusion checks passed.");
     }
 }
