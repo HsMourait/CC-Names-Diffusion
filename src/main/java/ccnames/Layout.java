@@ -6,6 +6,24 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 final class Layout {
+    enum Mode {
+        THROUGH, VISIBLE, FOCUS, OFF;
+        Mode next() { return values()[(ordinal()+1)%values().length]; }
+        boolean nearby() { return this==THROUGH || this==VISIBLE; }
+        boolean includes(boolean blocked) { return this==THROUGH || (this==VISIBLE && !blocked); }
+    }
+    // Alpha is in 0..255. Keep through-wall text above the font shader's cutoff.
+    static int opacity(boolean blocked, double distance) {
+        if (!blocked) return 255;
+        double t=Math.max(0,Math.min(1,(distance-2)/(CCNames.RANGE-2)));
+        return (int)Math.round(204-153*t); // 80% at two blocks, 20% at the scan limit
+    }
+    static int fade(int argb, int alpha) {
+        return ((((argb>>>24)*alpha+127)/255)<<24) | (argb&0xffffff);
+    }
+    static int priority(boolean blockedA,double distanceA,boolean blockedB,double distanceB) {
+        return blockedA==blockedB ? Double.compare(distanceA,distanceB) : Boolean.compare(blockedA,blockedB);
+    }
     enum Power {
         NONE(0), ON(0xFF56F58A), OFF(0xFF9DA4AF);
         final int color;
@@ -26,6 +44,17 @@ final class Layout {
         float vx=v.x(),vy=v.y(),vz=v.z(),vw=v.w();
         if(!Float.isFinite(vx)||!Float.isFinite(vy)||!Float.isFinite(vz)||!Float.isFinite(vw)||vw<=0||Math.abs(vz)>vw||Math.abs(vx)>vw||Math.abs(vy)>vw) return null;
         return new Point(Math.round((1+vx/vw)*width/2),Math.round((1-vy/vw)*height/2));
+    }
+    static Box placeLabel(Point p, int top, int width, int height, int w, int h, List<Box> busy) {
+        // Keep small, distant devices visible instead of covering them with their own label.
+        int x=p.x-width/2;
+        if (top<=p.y && top>height+2 && x>=1 && x+width<w) {
+            Box above=new Box(x,top-2-height,x+width,top-2);
+            boolean free=true;
+            for (Box b : busy) if (above.touches(b)) { free=false; break; }
+            if (free) return above;
+        }
+        return place(p,width,height,w,h,busy);
     }
     static Box place(Point p,int width,int height,int sw,int sh,List<Box> busy) {
         int left=p.x-width/2;

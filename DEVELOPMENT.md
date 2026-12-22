@@ -8,7 +8,7 @@
 - CC:Tweaked 1.122.0
 - JDK 17
 
-依赖版本在 `gradle.properties` 和 `src/main/resources/fabric.mod.json` 中声明。源码使用 CC:Tweaked 的内部实现类，当前只声明并验证 CC:T 1.122.0。
+依赖版本在 `gradle.properties` 和 `src/main/resources/fabric.mod.json` 中声明。源码使用 CC:Tweaked 的内部实现类，本分支验证使用 CC:T 1.122.0。
 
 ## 构建
 
@@ -19,20 +19,23 @@
 
 Gradle 使用 Fabric Loom 1.6.12 创建开发环境。CC:T 1.122.0 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，坐标为 `maven.modrinth:gu7yAYhd:ShvSkb4Q`。开发运行会从 CC:T JAR 提取其嵌套运行库，并将 NightConfig 打包进模组，避免开发环境遗漏 Cobalt、配置和压缩库。
 
-产物路径为 `build/libs/ccnames-1.0.2+1.20.1-fabric-1.122.0.jar`。运行数据位于被 Git 忽略的 `run/` 目录。
+产物路径为 `build/libs/ccnames-1.1.1+1.20.1-fabric-1.122.0.jar`。运行数据位于被 Git 忽略的 `run/` 目录。
 
 ## 自动化检查
 
-`selfTest` 检查屏幕投影、边界裁剪、标签放置、重叠和简写，电脑与海龟供电状态，六个调制解调器方向，快照封包往返，旧格式快照读取，重复位置和最大数量边界。
+`selfTest` 运行带断言的 Java 检查程序。测试在独立临时目录读写名称记忆。
 
-## 当前验证记录
+- 显示与布局覆盖 F8 四档、可见优先、301 个距离样本、颜色透明度、重叠避让、视口与近平面裁剪，以及 2000 组随机相机变换。
+- 电源和网络覆盖电脑与海龟状态、调制解调器六面、完整和旧格式快照、最大条数、非法方向与重复位置。
+- 名称记忆覆盖原生提示、整块式多名称、60 tick 边界、歧义点击、延迟激活、持久化、清理和 4096 条上限。
 
-- `compileJava`：通过，JDK 17，目标 Fabric Loader 0.16.14、Fabric API 0.92.13 与 CC:T 1.122.0。
-- `compileTestJava`：通过。
-- `selfTest`：通过，布局、电源、封包和边界检查全部通过。
-- `build`：通过，已生成 `ccnames-1.0.2+1.20.1-fabric-1.122.0.jar`。
-- `runClient`：尚未进行真实游戏交互验收。
-- `runServer`：已成功加载 Fabric、CC Names、CC:Tweaked、Fabric API、NightConfig、Cobalt 和其他运行库，并完成世界启动检查。
+## 1.1.1 验证记录
+
+- 已在依赖缓存齐全的环境运行 `.\gradlew.bat --offline build selfTest`，并检查 JAR 内的版本、模组依赖、类文件和中英文语言资源。
+- 在独立开发目录中用本机专用服务器和测试客户端联机。双方安装时验证海龟状态、外设快照及四档显示。服务端未安装编号牌时，客户端能加入并从连接提示记住箱子的名称，海龟不显示电源框。断开外设后会删除对应名称。测试用的按键和交互代码仅存在于临时副本。
+- 还需人工检查移动海龟、密集设备、光影和多名玩家同时操作的场景。
+
+启动游戏前，确认 `run/` 中的存档和端口设置。首次运行 `.\gradlew.bat runClient` 需要联网下载客户端库和游戏资源，缓存完整后可加 `--offline`。只执行 `build` 可能不会下载全部客户端资源。
 
 ## 网络与兼容性
 

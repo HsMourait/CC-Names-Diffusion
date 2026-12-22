@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -124,7 +125,7 @@ public final class CCNames implements ModInitializer {
     }
 
     private void onPlayerTick(ServerPlayer player) {
-        if (player.tickCount % 10 != 0) return;
+        if (player.tickCount % 10 != 0 || !ServerPlayNetworking.canSend(player, CHANNEL)) return;
         var level = player.serverLevel();
         var links = new ArrayList<Link>();
         var turtles = new HashMap<BlockPos, TurtlePower>();
@@ -137,15 +138,10 @@ public final class CCNames implements ModInitializer {
         });
         var packet = new Snapshot(level.dimension().location(), List.copyOf(links), Map.copyOf(turtles));
         if (!packet.equals(previous.put(player, packet)) || player.tickCount % 60 == 0) {
-            if (ServerPlayNetworking.canSend(player, CHANNEL)) {
-                var buf = new FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
-                try {
-                    packet.write(buf);
-                    ServerPlayNetworking.send(player, CHANNEL, buf);
-                } finally {
-                    buf.release();
-                }
-            }
+            // The outgoing packet still needs this buffer when Netty encodes it asynchronously.
+            var buf = PacketByteBufs.create();
+            packet.write(buf);
+            ServerPlayNetworking.send(player, CHANNEL, buf);
         }
     }
 }

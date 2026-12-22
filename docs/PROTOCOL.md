@@ -1,6 +1,6 @@
 # 频道与快照协议（ccnames:nearby）
 
-本文记录 CC Names 1.0.2 的 Fabric 网络快照。实现位于 [src/main/java/ccnames/CCNames.java](../src/main/java/ccnames/CCNames.java)。
+本文记录 CC Names 1.1.1 的 Fabric 网络快照。实现位于 [src/main/java/ccnames/CCNames.java](../src/main/java/ccnames/CCNames.java)。
 
 ## 概要
 
@@ -18,6 +18,8 @@
 | 缓冲区 | Minecraft `FriendlyByteBuf` |
 
 服务端检查客户端是否可发送 `ccnames:nearby`，没有安装本模组的客户端不会收到该快照。
+
+`ServerPlayNetworking.send` 在编码阶段仍会访问传入的缓冲区。发送方交给网络层后不主动释放该缓冲区。
 
 ## 扫描范围
 
@@ -42,7 +44,19 @@
 
 ## 客户端状态
 
-客户端核对数据包来源连接和当前维度。快照超过 100 tick 没有更新时会丢弃。F8 在附近、仅准星和关闭之间切换，标签每 5 tick 或状态变化时刷新。电脑状态来自本地电脑方块状态，海龟状态只在收到位置和编号匹配的服务端数据时显示。
+客户端核对数据包来源连接和当前维度。快照超过 100 tick 没有更新时会丢弃。电脑状态来自本地电脑方块状态，海龟状态只在收到位置和编号匹配的服务端数据时显示。
+
+## 客户端名称记忆
+
+`ClientMemory` 只在远程连接上启用。它把本人对有线调制解调器的点击与 CC:T 的可翻译连接或断开提示匹配，不增加网络消息。`NameMemory` 只接受 `chat.computercraft.wired_modem.peripheral_connected` 和 `chat.computercraft.wired_modem.peripheral_disconnected`，一次 1 至 6 个名称，每个最多 128 字符，整个名称列表最多 800 字符。普通文本、超时或位置有歧义的提示会被忽略。
+
+点击与提示之间最多相隔 60 个客户端 tick。连接提示到达后再等待最多 60 tick，确认位置、朝向、目标类型和激活状态。断开时删除记录。贴片式调制解调器只匹配一个名称，整块式的多个名称无法据此确定方向。
+
+每个服务器地址和维度在 `ccnames/memory-v1/` 下单独存储，每组最多 4096 条。文件只记录坐标、面、方块类型与外设名。每 20 tick 检查一次已加载的位置，并把变更写入本地文件，切换维度或退出时也会保存。未加载的位置暂不清除。记录不包含聊天原文，不上传到服务端。
+
+实时快照始终优先。没有有效快照时，客户端可以显示历史名称，无法据此推断海龟电源状态。F8 依次切换穿墙、仅可见、仅准星和关闭。显示数据每 5 tick 或在状态变化时更新，隐藏界面不停止记忆。
+
+相关实现见 [ClientMemory.java](../src/main/java/ccnames/ClientMemory.java)、[NameMemory.java](../src/main/java/ccnames/NameMemory.java) 和 [MemoryChecks.java](../tests/ccnames/MemoryChecks.java)。
 
 ## 安全与范围说明
 

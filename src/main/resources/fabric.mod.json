@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "ccnames",
-  "version": "1.0.2+1.20.1-fabric-1.122.0",
+  "version": "1.1.1+1.20.1-fabric-1.122.0",
   "name": "CC Names | CC 编号牌",
   "description": "An independent port of CC Names for Minecraft 1.20.1 Fabric.",
   "authors": ["Hasil", "CC Names contributors"],
