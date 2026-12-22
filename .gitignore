@@ -7,3 +7,5 @@ Thumbs.db
 dev/*.txt
 dev/*.api
 dev/names.txt
+/dist/
+/ccnames/memory-v1/

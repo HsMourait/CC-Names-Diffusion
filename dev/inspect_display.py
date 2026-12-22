@@ -1,6 +1,5 @@
-from pathlib import Path
+from env import mods
 import re,zipfile
-mods=Path('D:/PCL2/Snapshot 2.10.2/.minecraft/versions/HBF/mods')
 for prefix in ['cc-tweaked','Jade-','JadeAddons','AdvancedPeripherals']:
  for p in mods.glob(prefix+'*.jar*'):
   with zipfile.ZipFile(p) as z:

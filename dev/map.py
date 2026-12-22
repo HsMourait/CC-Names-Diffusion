@@ -1,5 +1,4 @@
-from pathlib import Path
-lib=Path('D:/PCL2/Snapshot 2.10.2/.minecraft/libraries')
+from env import lib
 import re,sys
 moj=next(lib.glob('net/minecraft/client/1.20.1-*/client-*-mappings.txt'))
 mcp=next(lib.glob('de/oceanlabs/mcp/mcp_config/1.20.1-*/mcp_config-*-mappings-merged.txt'))

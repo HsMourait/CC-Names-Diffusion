@@ -1,11 +1,12 @@
-from pathlib import Path
+from env import build
 import zipfile,tomllib
-mods=Path('D:/PCL2/Snapshot 2.10.2/.minecraft/versions/HBF/mods')
+installed=dict(build.installed_cc())
+if len(installed)!=2: raise SystemExit('Both supported CC versions are required for comparison')
 classes='AbstractComputerBlockEntity ComputerBlockEntity TurtleBlockEntity CableBlock CableBlockEntity CableModemVariant WiredModemFullBlock WiredModemFullBlockEntity WiredModemLocalPeripheral WiredModemPeripheral'.split()
 versions=[]
 for v in ['1.120.0','1.120.2']:
  import hashlib
- path=next(mods.glob(f'cc-tweaked-1.20.1-forge-{v}.jar*'))
+ path=installed[v]
  print(path.name,hashlib.sha256(path.read_bytes()).hexdigest())
  with zipfile.ZipFile(path) as z:
   assert z.testzip() is None
