@@ -1,7 +1,8 @@
 {
   "category.ccnames": "CC Names",
   "key.ccnames.mode": "Cycle CC labels",
-  "ccnames.nearby": "CC Names: Nearby (through walls + outlines)",
+  "ccnames.through": "CC Names: Through walls (distance fade)",
+  "ccnames.visible": "CC Names: Visible only (no walls)",
   "ccnames.focus": "CC Names: Crosshair only",
   "ccnames.off": "CC Names: Off",
   "ccnames.computer": "Computer",

@@ -3,6 +3,8 @@ package ccnames;
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity;
 import dan200.computercraft.shared.computer.blocks.ComputerBlock;
 import ccnames.Layout.Power;
+import ccnames.Layout.Mode;
+import net.minecraft.world.level.ClipContext;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlockEntity;
 import dan200.computercraft.shared.peripheral.modem.wired.WiredModemFullBlockEntity;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
@@ -35,8 +37,7 @@ import org.joml.Matrix4f;
 public final class ClientLabels {
     private static final int COMPUTER=0xFF89D6FF, TURTLE=0xFF83F5BC, LINK=0xFFFFD084, HISTORY=0xFFFF9148, UNKNOWN=0xFFB2BDCB;
     private static final KeyMapping KEY = new KeyMapping("key.ccnames.mode", 297, "category.ccnames"); // F8
-    private enum Mode { NEARBY, FOCUS, OFF }
-    private static Mode mode = Mode.NEARBY;
+    private static Mode mode = Mode.THROUGH;
     private static ClientLevel world;
     private static CCNames.Snapshot snapshot;
     private static int age, tick;
@@ -88,7 +89,7 @@ public final class ClientLabels {
         if (mc.f_91073_ != world) reset(mc.f_91073_);
         if (world == null || mc.f_91074_ == null) return;
         while (KEY.m_90859_()) {
-            mode = Mode.values()[(mode.ordinal()+1)%Mode.values().length];
+            mode = mode.next();
             mc.f_91074_.m_5661_(Component.m_237113_(tr(mode.name().toLowerCase(Locale.ROOT))), true);
             dirty = true;
         }
@@ -108,11 +109,15 @@ public final class ClientLabels {
         final List<Line> lines = new ArrayList<>();
         final List<BlockPos> modems = new ArrayList<>();
         final AABB bounds;
-        int top;
+        final Vec3 center;
+        boolean blocked;
+        double distance;
+        int top, alpha=255;
         Tag(BlockPos pos) {
             this.pos = pos;
             var shape = world.m_8055_(pos).m_60808_(world,pos);
             bounds = shape.m_83281_() ? new AABB(0,0,0,1,1,1) : shape.m_83215_();
+            center = bounds.m_82399_().m_82520_(pos.m_123341_(),pos.m_123342_(),pos.m_123343_());
         }
         void link(BlockPos modem, String name) { link(modem,name,false); }
         void link(BlockPos modem, String name, boolean history) {
@@ -163,10 +168,21 @@ public final class ClientLabels {
         });
         if (mode == Mode.FOCUS) { visible = List.of(); return; }
         Vec3 eye = mc.f_91063_.m_109153_().m_90583_();
-        var ordered = new ArrayList<>(tags.values());
-        ordered.sort(Comparator.comparingDouble(t -> eye.m_82557_(t.pos.m_252807_())));
-        // Walls do not filter labels or silhouettes. The scan still visits loaded chunks only.
-        visible = ordered;
+        var ordered = new ArrayList<Tag>();
+        for (Tag t : tags.values()) {
+            // One collision test per device per refresh, never per frame. A mounted modem
+            // directly on the near face is part of the target, not an intervening wall.
+            var hit=world.m_45547_(new ClipContext(eye,t.center,ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE,mc.f_91074_));
+            BlockPos p=hit.m_82425_();
+            t.blocked=hit.m_6662_()!=HitResult.Type.MISS && !p.equals(t.pos)
+                    && !(t.modems.contains(p) && world.m_7702_(p) instanceof CableBlockEntity);
+            if (!mode.includes(t.blocked)) continue;
+            t.distance=eye.m_82554_(t.center);
+            ordered.add(t);
+        }
+        ordered.sort((a,b)->Layout.priority(a.blocked,a.distance,b.blocked,b.distance));
+        visible=ordered;
     }
     // This stage has the world view pose. Forge 47's AFTER_LEVEL supplies a different stack.
     @SubscribeEvent public static void view(RenderLevelStageEvent e) {
@@ -183,18 +199,23 @@ public final class ClientLabels {
         var focus = new LinkedHashSet<Tag>();
         if (mc.f_91077_ instanceof BlockHitResult hit && hit.m_6662_() == HitResult.Type.BLOCK) {
             var p = hit.m_82425_();
-            if (tags.containsKey(p)) focus.add(tags.get(p));
-            focus.addAll(byModem.getOrDefault(p, List.of()));
+            Tag direct=tags.get(p);
+            if (direct!=null && (mode!=Mode.VISIBLE || !direct.blocked)) focus.add(direct);
+            for (Tag t : byModem.getOrDefault(p,List.of())) {
+                if (mode!=Mode.VISIBLE || !t.blocked) focus.add(t);
+            }
         }
         // Draw before the text, including focused blocks and labels dropped by collision handling.
-        if (projection != null && (mode == Mode.NEARBY || !focus.isEmpty())) {
+        if (projection != null && (mode.nearby() || !focus.isEmpty())) {
             var strokes = new Strokes(g);
-            Collection<Tag> targets = mode == Mode.NEARBY ? visible : focus;
-            for (Tag t : targets) {
-                int color = t.lines.get(0).color;
-                t.top = OUTLINE.project(projection,t.bounds,t.pos.m_123341_()-camera.f_82479_,
-                    t.pos.m_123342_()-camera.f_82480_,t.pos.m_123343_()-camera.f_82481_,w,h,color,strokes);
+            // Paint far hidden outlines first; reserve label space in the opposite order.
+            for (int i=visible.size()-1; i>=0; --i) {
+                Tag t=visible.get(i);
+                if (focus.contains(t)) continue;
+                t.alpha=Layout.opacity(t.blocked,camera.m_82554_(t.center));
+                outline(t,w,h,strokes,t.alpha);
             }
+            for (Tag t : focus) outline(t,w,h,strokes,255);
             g.m_280262_();
         }
         List<Layout.Box> busy = new ArrayList<>();
@@ -207,13 +228,13 @@ public final class ClientLabels {
                 if (y+13 > h-30) break;
                 int width = line.width(line.full);
                 var box = new Layout.Box((w-width)/2,y,(w-width)/2+width,y+13);
-                draw(g, box, line.full, line); busy.add(box); y+=14;
+                draw(g, box, line.full, line,255); busy.add(box); y+=14;
             }
         }
-        if (mode != Mode.NEARBY || projection == null) return;
+        if (!mode.nearby() || projection == null) return;
         for (var t : visible) {
             if (focus.contains(t)) continue;
-            Vec3 p = t.pos.m_252807_().m_82546_(camera);
+            Vec3 p = t.center.m_82546_(camera);
             var xy = Layout.project(projection,p.f_82479_,p.f_82480_,p.f_82481_,w,h);
             if (xy == null) continue;
             int width = 0;
@@ -230,18 +251,23 @@ public final class ClientLabels {
             busy.add(box);
             int y = box.top();
             for (var l : t.lines) {
-                draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact ? Layout.numberOnly(l.brief) : l.brief,l);
+                draw(g,new Layout.Box(box.left(),y,box.right(),y+13),compact ? Layout.numberOnly(l.brief) : l.brief,l,t.alpha);
                 y+=13;
             }
             // Anchor a shifted label back to its device, without drawing across the crosshair.
             int anchor = Math.max(box.top(), Math.min(box.bottom(),xy.y()));
-            if (anchor == t.top-2) continue;
+            if (anchor == t.top-2 || t.blocked) continue;
             if (Math.abs(anchor-xy.y()) >= 3 && (Math.abs(xy.x()-w/2)>6 || Math.abs(xy.y()-h/2)>24)) {
                 int color = t.lines.get(0).color;
                 g.m_280509_(xy.x(),Math.min(anchor,xy.y()),xy.x()+1,Math.max(anchor,xy.y()),0x99000000|(color&0xffffff));
                 g.m_280509_(xy.x()-1,xy.y()-1,xy.x()+2,xy.y()+2,color);
             }
         }
+    }
+    private static void outline(Tag t, int w, int h, Strokes strokes, int alpha) {
+        int color=Layout.fade(t.lines.get(0).color,alpha);
+        t.top=OUTLINE.project(projection,t.bounds,t.pos.m_123341_()-camera.f_82479_,
+            t.pos.m_123342_()-camera.f_82480_,t.pos.m_123343_()-camera.f_82481_,w,h,color,strokes);
     }
     // Same GUI buffer as fill(), but batch all sloped edges in one pass.
     private static final class Strokes implements Outline.Stroke {
@@ -255,7 +281,7 @@ public final class ClientLabels {
             float len=(float)Math.hypot(u-x,v-y);
             float nx=(y-v)/len, ny=(u-x)/len;
             // Narrow dark keyline preserves contrast on snow and other bright surfaces.
-            quad(x,y,u,v,nx,ny,1.12f,0xAD07101C);
+            quad(x,y,u,v,nx,ny,1.12f,Layout.fade(0xAD07101C,color>>>24));
             quad(x,y,u,v,nx,ny,.56f,color);
         }
         private void quad(float x,float y,float u,float v,float nx,float ny,float r,int color) {
@@ -267,14 +293,17 @@ public final class ClientLabels {
             buffer.m_252986_(pose,x,y,0).m_6122_((c>>16)&255,(c>>8)&255,c&255,c>>>24).m_5752_();
         }
     }
-    private static void draw(GuiGraphics g, Layout.Box box, String text, Line line) {
-        int x=box.left(), y=box.top(), color=line.color;
-        g.m_280509_(x,y,box.right(),box.bottom(),0xDD0B1420);
+    private static void draw(GuiGraphics g, Layout.Box box, String text, Line line, int alpha) {
+        int x=box.left(), y=box.top(), color=Layout.fade(line.color,alpha);
+        g.m_280509_(x,y,box.right(),box.bottom(),Layout.fade(0xDD0B1420,alpha));
         g.m_280509_(x,y,x+2,box.bottom(),color);
         if (line.power != Power.NONE) {
             // 9 x 9 frame, 2 px stroke, aligned to the text regardless of font pack.
-            g.m_280509_(x+6,y+2,x+15,y+11,line.power.color);
-            g.m_280509_(x+8,y+4,x+13,y+9,0xFF0B1420);
+            int power=Layout.fade(line.power.color,alpha);
+            g.m_280509_(x+6,y+2,x+15,y+4,power);
+            g.m_280509_(x+6,y+9,x+15,y+11,power);
+            g.m_280509_(x+6,y+4,x+8,y+9,power);
+            g.m_280509_(x+13,y+4,x+15,y+9,power);
         }
         g.m_280056_(Minecraft.m_91087_().f_91062_,text,x+6+line.power.gap(),y+2,color,false);
     }

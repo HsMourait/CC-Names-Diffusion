@@ -10,10 +10,14 @@
 ## 源码结构
 
 ~~~text
-src/ccnames/CCNames.java       频道、快照编解码、服务端扫描与发送
-src/ccnames/ClientLabels.java   客户端接收、标签、F8 模式与渲染
-src/ccnames/Layout.java         投影、防重叠、缩放与供电状态枚举
-tests/ccnames/Checks.java       自动化断言
+src/ccnames/CCNames.java       频道、快照编解码、服务端扫描与发送（1.0.2 起未改）
+src/ccnames/ClientLabels.java   客户端接收、标签、F8 模式、遮挡检测与渲染
+src/ccnames/Layout.java         投影、防重叠、模式与供电状态枚举、距离淡化
+src/ccnames/Outline.java        选区包围盒的轮廓投影与近裁剪
+src/ccnames/ClientMemory.java   远程服连接提示监听、记忆读写与显示查询
+src/ccnames/NameMemory.java     按服务器地址/维度的外设名称记忆
+tests/ccnames/Checks.java       自动化断言（1.1.1 起包含内存检查调用）
+tests/ccnames/MemoryChecks.java 本地记忆解析、持久化与清理断言
 resources/META-INF/mods.toml    模组元数据与依赖
 resources/assets/ccnames/lang/  中英文语言文件
 build.py                        构建与测试脚本
@@ -32,41 +36,55 @@ python build.py "你的 HBF 版本目录"
 
 1. 用 javac --release 17 将 src/ccnames 编译到临时目录，并连同 resources 打包成候选 JAR。
 2. 若两个 CC 版本都已安装，分别编译并比较所有 .class 的字节；不一致则报错。
-3. 编译 tests，并用 java -ea 运行 ccnames.Checks，传入模组依赖版本范围与一个 CC JAR。测试会断言：编译产物从该 CC JAR 加载、版本范围只匹配 1.120.0 与 1.120.2，以及投影、电源、封包与边界行为。
-4. 在项目根目录输出 CC-Names-1.20.1-Forge-1.0.2.jar。
+3. 编译 tests，并用 java -ea 运行 ccnames.Checks，传入模组依赖版本范围与一个 CC JAR。测试会断言：编译产物从该 CC JAR 加载、版本范围只匹配 1.120.0 与 1.120.2，以及投影、电源、封包、边界与本地记忆行为。
+4. 在项目根目录输出 CC-Names-1.20.1-Forge-1.1.1.jar。
 
 build.py 不改变 .jar 与 .jar.disabled 的启用状态。编译与自动化测试通过不等于实际启动游戏、进入服务器或多人联机验证。
 
 ## 自动化测试覆盖
 
-- 屏幕投影、裁剪、防重叠标签与 #数字短名。
+- 屏幕投影、裁剪、防重叠与 #数字短名。
+- 1.1.1 四档 F8 顺序、遮挡与“仅可见”判定、301 个距离样本的透明度与 ARGB 淡化、可见标签优先。
+- 轮廓投影、外轮廓边、视口/近平面裁剪与 2000 组随机相机变换。
 - 所有 ComputerState：OFF 关闭，ON 与 BLINKING 均视为开机；供电颜色与间距；海龟状态缺失、编号不符时不着色。
 - 512 条海龟状态、旧快照（没有尾部海龟段）、重复位置、非法海龟数与非法连接数、非法面序号。
 - Minecraft 封包往返（0、1、6、512 条连接）、CC 六面与激活状态、Maven 版本范围。
+- 远程服本地记忆（1.1.0 起）：CC 连接/断开系统消息解析、整块式多名列表、点击超时与歧义、延迟激活、损坏缓存跳过、地址/维度隔离、持久化、断开清除与方块变化清理。
 
-## 归档验证（2026-12-20）
+## 归档验证（1.0.3–1.1.1，2026-12-22）
+
+从三个版本的原始源码 ZIP 解出完整源码，在 JDK 25.0.3 和本机 HBF 版本目录的 Forge/CC 库下重新构建；源 ZIP 未修改：
+
+- CC:Tweaked 1.120.0 与 1.120.2 两种环境均成功编译，测试全部 PASS。
+- 1.0.3：生成 30,447 字节 JAR；与原始 CC-Names-1.20.1-Forge-1.0.3.jar 比较，20 个条目名称一致，逐条字节无差异。
+- 1.1.0：生成 45,687 字节 JAR；与原始 1.1.0 JAR 比较，28 个条目名称一致，逐条字节无差异。
+- 1.1.1：生成 47,047 字节 JAR；与原始 1.1.1 JAR 比较，28 个条目名称一致，逐条字节无差异。
+- 归档环境不允许 build.py 使用 tempfile.TemporaryDirectory（无法在临时目录下创建子目录），所以使用固定构建目录脚本执行等价的 javac、JAR 打包与 java -ea 测试；未修改源码、build.py 或原始产物。
+- 本次没有重建 1.0.0–1.0.2；1.0.2 在 2026-12-20 的重建结果见下一节，1.0.0 与 1.0.1 只核对原始产物哈希。
+
+## 归档验证（1.0.2，2026-12-20）
 
 使用 1.0.2 源码 ZIP 中的源码，在本机 JDK 25.0.3 和 HBF 版本目录的 Forge/CC 库下重新构建：
 
 - CC:Tweaked 1.120.0 与 1.120.2 两种环境均成功编译，测试全部 PASS。
 - 生成 26,768 字节的 JAR；与仓库中的原始 CC-Names-1.20.1-Forge-1.0.2.jar 比较，17 个条目名称一致，逐条字节无差异。
-- 归档环境不允许 build.py 使用 tempfile.TemporaryDirectory（无法在临时目录下创建子目录），所以使用固定构建目录运行等价的 javac、JAR 打包与 java -ea 测试；未修改 build.py 或 1.0.2 源码。
-- 1.0.0 与 1.0.1 在本次归档中只核对 JAR/源码 ZIP 的 SHA-256 与 ZIP 成员，不声称重新构建或重新测试。
+- 归档环境不允许使用 tempfile.TemporaryDirectory，因此用固定构建目录运行等价的 javac、JAR 打包与 java -ea 测试；未修改 build.py 或 1.0.2 源码。
+- 1.0.0 与 1.0.1 在归档中只核对 JAR/源码 ZIP 的 SHA-256 与 ZIP 成员，不声称重新构建或重新测试。
 
 ## 开发脚本
 
-dev/ 保存开发时用于查看 Forge/CC API、反汇编字节码、比较 1.120.0 与 1.120.2 差异、核对同步逻辑和发布文件的脚本。它们是过程性工具，不是运行模组所需，且其中若干脚本写死了作者本机的 PCL 路径。用途、生成物与运行方式见 [dev/README.md](dev/README.md)。由第三方程序生成的 .txt、.api 与 names.txt 不在仓库中。
+dev/ 保存开发时用于查看 Forge/CC API、反汇编字节码、检查显示与聊天路由、比较 1.120.0 与 1.120.2 差异、核对同步逻辑和发布文件的脚本（当前 21 个 .py/.sh 脚本）。它们是过程性工具，不是运行模组所需，且其中若干脚本写死了作者本机的 PCL 路径。用途、生成物与运行方式见 [dev/README.md](dev/README.md)。由第三方程序生成的 .txt、.api 与 names.txt 不在仓库中。
 
 ## 协议文档
 
-服务端到客户端的频道 ccnames:nearby、快照二进制格式、可选海龟状态段、兼容性与校验规则见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
+服务端到客户端的频道 ccnames:nearby、快照二进制格式、可选海龟状态段、客户端四档与遮挡/淡化规则、本地记忆格式及兼容性见 [docs/PROTOCOL.md](docs/PROTOCOL.md)。
 
 ## 发布流程
 
-1. 更新 resources/META-INF/mods.toml 的版本与依赖范围，更新 build.py 的输出 JAR 名称，以及 README、CHANGELOG 与 dev/release.py 中写死的 1.0.2 版本名。
+1. 更新 resources/META-INF/mods.toml 的版本与依赖范围，更新 build.py 的输出 JAR 名称，以及 README、CHANGELOG、dev/release.py 和 dev/README.md 中写死的当前版本名。
 2. 在两个 CC 版本上运行构建与自动化测试。
 3. 把新 JAR 与对应源码 ZIP 放入仓库根目录，更新 SHA256SUMS.txt。
-4. 提交、打版本标签并创建 Release，附上该版本 JAR 与源码 ZIP。旧版本标签和产物保持不改。
+4. 提交、打版本标签并创建 Release，附上该版本 JAR 与源码 ZIP。旧版本标签、产物和原始源码 ZIP 保持不改。
 
 ## 许可证
 

@@ -6,6 +6,24 @@ import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
 final class Layout {
+    enum Mode {
+        THROUGH, VISIBLE, FOCUS, OFF;
+        Mode next() { return values()[(ordinal()+1)%values().length]; }
+        boolean nearby() { return this==THROUGH || this==VISIBLE; }
+        boolean includes(boolean blocked) { return this==THROUGH || (this==VISIBLE && !blocked); }
+    }
+    // Alpha is in 0..255. Keep through-wall text above the font shader's cutoff.
+    static int opacity(boolean blocked, double distance) {
+        if (!blocked) return 255;
+        double t=Math.max(0,Math.min(1,(distance-2)/(CCNames.RANGE-2)));
+        return (int)Math.round(204-153*t); // 80% at two blocks, 20% at the scan limit
+    }
+    static int fade(int argb, int alpha) {
+        return ((((argb>>>24)*alpha+127)/255)<<24) | (argb&0xffffff);
+    }
+    static int priority(boolean blockedA,double distanceA,boolean blockedB,double distanceB) {
+        return blockedA==blockedB ? Double.compare(distanceA,distanceB) : Boolean.compare(blockedA,blockedB);
+    }
     enum Power {
         NONE(0), ON(0xFF56F58A), OFF(0xFF9DA4AF);
         final int color;

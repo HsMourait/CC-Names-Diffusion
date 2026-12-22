@@ -9,6 +9,37 @@ import io.netty.buffer.Unpooled;
 import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
 
 public final class Checks {
+    static void visibility() {
+        var mode=Layout.Mode.THROUGH;
+        assert mode.nearby() && mode.includes(true) && mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.VISIBLE && mode.nearby() && !mode.includes(true) && mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.FOCUS && !mode.nearby() && !mode.includes(false);
+        mode=mode.next();
+        assert mode==Layout.Mode.OFF && !mode.nearby() && !mode.includes(true);
+        assert mode.next()==Layout.Mode.THROUGH;
+        assert Layout.opacity(true,0)==204 && Layout.opacity(true,2)==204;
+        assert Layout.opacity(true,11)==128 && Layout.opacity(true,20)==51 && Layout.opacity(true,30)==51;
+        int previous=255;
+        for (int i=0;i<=300;i++) {
+            double d=i/10.0;
+            assert Layout.opacity(false,d)==255;
+            int alpha=Layout.opacity(true,d);
+            assert alpha<=previous && alpha>=51;
+            previous=alpha;
+            for (int color : new int[]{0xFFFF9148,0xDD0B1420,0xAD07101C,0xFF56F58A,0xFF9DA4AF}) {
+                assert Layout.fade(color,255)==color;
+                int faded=Layout.fade(color,alpha);
+                assert (faded & 0xffffff)==(color & 0xffffff);
+                assert (faded>>>24)==Math.round((color>>>24)*alpha/255f);
+            }
+        }
+        assert Layout.priority(false,19,true,2)<0;
+        assert Layout.priority(true,2,false,19)>0;
+        assert Layout.priority(true,2,true,19)<0 && Layout.priority(false,19,false,2)>0;
+        System.out.println("PASS: four F8 modes, occlusion, 301 fade samples, ARGB, visible-first label order");
+    }
     static void layout() {
         var projection = new Matrix4f().perspective((float)Math.toRadians(75),2,.05f,100);
         var p = Layout.project(projection,0,0,-4,640,320);
@@ -143,6 +174,6 @@ public final class Checks {
         var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
         assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
         System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
-        layout(); outlines(); power(); packets(); MemoryChecks.run();
+        visibility(); layout(); outlines(); power(); packets(); MemoryChecks.run();
     }
 }
