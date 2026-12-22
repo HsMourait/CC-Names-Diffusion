@@ -2,7 +2,7 @@
 
 CC Names: Diffusion 为附近的 CC:Tweaked 电脑、海龟和有线调制解调器显示编号、外设名称与供电状态。
 
-本分支适配 Minecraft 1.21.1、Fabric Loader 0.16.14、Fabric API 0.116.19 和 CC:Tweaked 1.122.0，使用 Java 25 构建，生成 Java 21 字节码。源码调用了 CC:Tweaked 的 `shared` 内部实现类，因此依赖范围固定为 CC:T 1.122.0。
+本分支适配 Minecraft 1.21.1、Fabric Loader 0.16.14、Fabric API 0.116.19 和 CC:Tweaked 1.122.0，使用 Java 21 构建和运行。源码调用了 CC:Tweaked 的 `shared` 内部实现类，因此依赖范围固定为 CC:T 1.122.0。
 
 ## 功能
 
@@ -14,11 +14,18 @@ CC Names: Diffusion 为附近的 CC:Tweaked 电脑、海龟和有线调制解调
 
 ## 构建与验证
 
-需要 JDK 25。首次构建需要网络下载 Minecraft、Fabric Loom、Fabric API 和 CC:Tweaked 依赖。
+需要 JDK 21。首次构建需要网络下载 Minecraft、Fabric Loom、Fabric API 和 CC:Tweaked 依赖。
 
 ```powershell
 .\gradlew.bat build
 .\gradlew.bat selfTest
+```
+
+首次启动请保持联网，让 Gradle 缓存客户端库和游戏资源。缓存完整后即可离线启动。
+
+```powershell
+.\gradlew.bat runClient
+.\gradlew.bat runClient --offline
 ```
 
 产物位于 `build/libs/ccnames-1.0.2+1.21.1-fabric-1.122.0.jar`。可以使用 `runClient` 和 `runServer` 启动 Fabric 开发环境。真实游戏内的渲染、多人连接和移动海龟仍需手动验收。

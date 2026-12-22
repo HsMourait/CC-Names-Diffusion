@@ -20,7 +20,7 @@ CC 编号牌（CC Names: Diffusion）是 CC:Tweaked 的附加模组。本分支�
 - Fabric Loader 0.16.14
 - Fabric API 0.116.19+1.21.1
 - CC:Tweaked 1.122.0
-- Java 25 构建环境，Java 21 兼容运行时
+- Java 21 构建及运行环境
 
 上述名称和项目归其各自权利人所有。CC Names 与 Mojang、Microsoft、Fabric、CC:Tweaked 没有隶属、赞助或背书关系，也未获得其官方认可。
 

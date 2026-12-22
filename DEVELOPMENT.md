@@ -6,7 +6,7 @@
 - Fabric Loader 0.16.14
 - Fabric API 0.116.19+1.21.1
 - CC:Tweaked 1.122.0
-- JDK 25（生成 Java 21 字节码）
+- JDK 21
 
 依赖版本在 `gradle.properties` 和 `src/main/resources/fabric.mod.json` 中声明。源码使用 CC:Tweaked 的内部实现类，当前只声明并验证 CC:T 1.122.0。
 
@@ -17,7 +17,14 @@
 .\gradlew.bat selfTest
 ```
 
-Gradle 使用 Fabric Loom 创建开发环境。Loom 1.20.2 需要 JDK 25 和 Gradle 9.9.4。CC:T 1.122.0 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，坐标为 `maven.modrinth:gu7yAYhd:KN2WFTly`。开发运行还会从 CC:T JAR 提取其嵌套运行库，避免开发环境遗漏 Cobalt 等库。
+Gradle 使用 Fabric Loom 创建开发环境。本分支固定使用 Loom 1.6.12 和 Gradle 8.8，构建与游戏均使用 JDK 21。CC:T 1.122.0 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，坐标为 `maven.modrinth:gu7yAYhd:KN2WFTly`。开发运行还会从 CC:T JAR 提取其嵌套运行库，避免开发环境遗漏 Cobalt 等库。
+
+首次启动请保持联网，让 Gradle 缓存客户端库和游戏资源。缓存完整后即可离线启动。
+
+```powershell
+.\gradlew.bat runClient
+.\gradlew.bat runClient --offline
+```
 
 产物路径为 `build/libs/ccnames-1.0.2+1.21.1-fabric-1.122.0.jar`。运行数据位于被 Git 忽略的 `run/` 目录。
 
@@ -27,11 +34,11 @@ Gradle 使用 Fabric Loom 创建开发环境。Loom 1.20.2 需要 JDK 25 和 Gra
 
 ## 当前验证记录
 
-- `compileJava`：通过，JDK 25 构建，目标 Fabric Loader 0.16.14、Fabric API 0.116.19 与 CC:T 1.122.0。
+- `compileJava`：通过，JDK 21 构建，目标 Fabric Loader 0.16.14、Fabric API 0.116.19 与 CC:T 1.122.0。
 - `compileTestJava`：通过。
 - `selfTest`：通过，布局、电源、封包和边界检查全部通过。
 - `build`：通过，已生成 `ccnames-1.0.2+1.21.1-fabric-1.122.0.jar`。
-- `runClient`：尚未进行真实游戏交互验收。
+- `runClient`：已通过 JDK 21 离线启动检查，游戏内交互仍需手动验收。
 - `runServer`：已成功加载 Fabric、CC Names、CC:Tweaked 及其运行库，并完成世界启动检查。
 
 ## 网络与兼容性
