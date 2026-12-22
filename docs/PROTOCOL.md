@@ -1,6 +1,6 @@
 # 频道与快照协议（ccnames:nearby）
 
-本文记录 CC 编号牌 1.0.2 的网络协议。1.0.0 与 1.0.1 使用同一个频道名、协议版本和消息编号，但快照到连接列表为止。实现位于 [src/ccnames/CCNames.java](../src/ccnames/CCNames.java)。
+本文记录 CC 编号牌 1.1.1 的可选网络快照。实现位于 [src/ccnames/CCNames.java](../src/ccnames/CCNames.java)。
 
 ## 概要
 
@@ -21,11 +21,11 @@
 | 方向 | `PayloadRegistrar.playToClient` |
 | 线程 | NeoForge 默认主线程；客户端由 ClientLabels 的接收器处理 |
 
-服务端只向安装并注册该载荷的客户端发送。NeoForge 的非可选载荷要求双方安装本模组，未安装的客户端不会完成该网络注册。
+注册使用 `PayloadRegistrar.optional().playToClient`。服务端对单机内存连接直接同步，远程连接只有在 `hasChannel(Snapshot.TYPE)` 成立时才发送。客户端可以加入没有编号牌的服务器。
 
 ## 发送条件与扫描范围
 
-- 在服务端玩家 tick 的结束阶段（PlayerTickEvent，END），仅处理 ServerPlayer，且玩家 tickCount 能被 10 整除时执行（约每 0.5 秒）。
+- 在服务端玩家 tick 的结束阶段（PlayerTickEvent.Post），仅处理 ServerPlayer，且玩家 tickCount 能被 10 整除时执行（约每 0.5 秒）。
 - 扫描玩家位置周围 20 格（RANGE=20）的已加载区块：只通过 chunkSource.getChunkNow 取区块，不加载新区块、不逐方块扫描；跳过已移除的方块实体；按方块实体位置与玩家位置的欧氏距离平方不超过 400 进行筛选。
 - 对 CableBlockEntity：读取线缆方块状态的 MODEM 面，只有 isPeripheralOn() 为真才视为激活；取该面上的 WiredModemPeripheral，读取实时 getNameLocal()[0]。
 - 对 WiredModemFullBlockEntity：只有 PERIPHERAL_ON 为真才视为激活；对六个方向分别读取外设。整块式调制解调器可以产生最多六条连接。
@@ -60,21 +60,31 @@
 
 ## 兼容性
 
-- 1.0.0 与 1.0.1 服务端只发送第 1 到 3 段。1.0.2 客户端读取时因为缓冲区没有剩余数据，得到空海龟表；不会把“没有状态”推断为关机，而是不画供电框。
-- 1.0.2 服务端在海龟表非空时追加第 4、5 段；为空时只发送前缀，因此仅有连接列表的快照可由旧服务端发出，也可由没有海龟状态的 1.0.2 服务端发出。归档测试只验证“1.0.2 客户端读取旧版前缀”，不声称旧客户端能完整处理带海龟状态的 1.0.2 新快照。
-- 频道协议版本字符串仍为 "1"，1.0.0、1.0.1、1.0.2 共用一个频道和消息编号。
+载荷协议版本仍为 `1`，与本分支 1.0.2 的字段顺序一致。1.1.1 可以读取只包含连接列表的旧快照，缺少海龟状态时不画电源框。
+
 - 读取端校验：linkCount 与 turtleCount 均须在 0 到 512 之间；face 小于 Direction 枚举长度；海龟位置不重复。违反时抛出 IllegalArgumentException，由 NeoForge 网络层处理为解码错误。
 - 名字解码使用 String 最大长度 128 的限制，服务端发送时也只采集不超过 128 字符的实时名字。
 
 ## 客户端状态与供电判定
 
 - 客户端收到快照时核对：当前有客户端连接与玩家、数据包来自当前连接，且快照维度等于当前客户端维度；否则丢弃。
-- 快照计时 age 在每次收到快照时清零。客户端 tick 中 age 每 tick 加一，当 age 大于 100（约 5 秒）时丢弃快照并清空标签状态。
-- F8 在“附近 → 仅准星 → 关闭”之间切换。标签数据每 5 tick 或状态变化时刷新；关闭模式不刷新显示。
+- 快照计时 age 在每次收到快照时清零。客户端 tick 中 age 每 tick 加一，当 age 大于 100（约 5 秒）时丢弃快照并重新计算显示内容。
 - 电脑供电状态来自当前世界中该电脑方块的状态：ComputerState.OFF 显示 OFF（灰色）；ON 与 BLINKING 都显示 ON（绿色）。电脑缺失或无状态时不画框。
 - 海龟供电状态仅来自快照中位置相同且编号相同的 TurtlePower。缺失、编号不匹配、快照为空或已过期时显示 NONE，不画框。
 - 供电框颜色：ON 为 0xFF56F58A，OFF 为 0xFF9DA4AF；边框与文字间距均为 12 像素；NONE 不留间距。当前没有状态段时旧海龟状态不会被当成关机。
 - 读取供电框与标签仅是客户端显示行为，不会发送确认或改变世界。
+
+## 客户端名称记忆
+
+`ClientMemory` 只在远程连接上启用。它把本人对有线调制解调器的点击与 CC:T 的可翻译连接或断开提示匹配，不增加网络消息。`NameMemory` 只接受 `chat.computercraft.wired_modem.peripheral_connected` 和 `chat.computercraft.wired_modem.peripheral_disconnected`，一次 1 至 6 个名称，每个最多 128 字符，整个名称列表最多 800 字符。普通文本、超时或位置有歧义的提示会被忽略。
+
+点击与提示之间最多相隔 60 个客户端 tick。连接提示到达后再等待最多 60 tick，确认位置、朝向、目标类型和激活状态。断开时删除记录。贴片式调制解调器只匹配一个名称，整块式的多个名称无法据此确定方向。
+
+每个服务器地址和维度在 `ccnames/memory-v1/` 下单独存储，每组最多 4096 条。文件只记录坐标、面、方块类型与外设名。每 20 tick 检查一次已加载的位置，并把变更写入本地文件，切换维度或退出时也会保存。未加载的位置暂不清除。记录不包含聊天原文，不上传到服务端。
+
+实时快照始终优先。没有有效快照时，客户端可以显示历史名称，无法据此推断海龟电源状态。F8 依次切换穿墙、仅可见、仅准星和关闭。显示数据每 5 tick 或在状态变化时更新，隐藏界面不停止记忆。
+
+相关实现见 [ClientMemory.java](../src/ccnames/ClientMemory.java)、[NameMemory.java](../src/ccnames/NameMemory.java) 和 [MemoryChecks.java](../tests/ccnames/MemoryChecks.java)。
 
 ## 安全与范围说明
 

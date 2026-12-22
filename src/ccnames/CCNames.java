@@ -42,7 +42,7 @@ public final class CCNames {
     public static final class Network {
         @SubscribeEvent
         public static void register(RegisterPayloadHandlersEvent event) {
-            event.registrar(PROTOCOL).playToClient(Snapshot.TYPE, Snapshot.STREAM_CODEC,
+            event.registrar(PROTOCOL).optional().playToClient(Snapshot.TYPE, Snapshot.STREAM_CODEC,
                 (packet, context) -> receive.accept(packet, context.connection()));
         }
     }
@@ -138,6 +138,7 @@ public final class CCNames {
     }
     private void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount%10!=0) return;
+        if (!player.connection.getConnection().isMemoryConnection() && !player.connection.hasChannel(Snapshot.TYPE)) return;
         var level=player.serverLevel();
         var links=new ArrayList<Link>();
         var turtles=new HashMap<BlockPos,TurtlePower>();
