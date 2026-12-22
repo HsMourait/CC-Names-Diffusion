@@ -20,50 +20,39 @@
 
 Gradle Wrapper 会下载项目构建所需组件。CC:Tweaked 1.101.4 依赖来自 Modrinth Maven `https://api.modrinth.com/maven`，不需要把 JAR 复制到仓库。CC:Tweaked 官方 Maven 的 1.19.2 列表没有 1.101.4，因此本分支固定使用 Modrinth 上的对应构建。
 
-产物路径为 `build/libs/cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
+产物路径为 `build/libs/cc-names-diffusion-1.1.1+1.19.2-1.101.4.jar`。版本号末尾注明适配的 CC:Tweaked 版本。可用 `runClient` 和 `runServer` 启动 Forge 开发环境。运行数据和配置位于被 Git 忽略的 `run/` 目录。
 
 ## 自动化检查
 
-`selfTest` 检查以下内容：
+`selfTest` 运行带断言的 Java 检查程序。测试在独立临时目录读写名称记忆。
 
-- 屏幕投影、边界裁剪、标签放置、重叠和简写。
-- 电脑与海龟开关机状态的映射。
-- 六个调制解调器方向及连接方块位置。
-- 快照封包往返、旧格式快照读取和最大数量限制。
+- 显示与布局覆盖 F8 四档、可见优先、301 个距离样本、颜色透明度、重叠避让、视口与近平面裁剪，以及 2000 组随机相机变换。
+- 电源和网络覆盖电脑与海龟状态、调制解调器六面、完整和旧格式快照、最大条数、非法方向与重复位置。
+- 名称记忆覆盖原生提示、整块式多名称、60 tick 边界、歧义点击、延迟激活、持久化、清理和 4096 条上限。
 
-这些检查不替代真实游戏中的视觉、多区块移动、专用服务器连接或多人兼容性测试。
+## 1.1.1 验证记录
 
-## 当前验证记录
+- 已在依赖缓存齐全的环境运行 `.\gradlew.bat --offline build selfTest`，并检查 JAR 内的版本、模组依赖、类文件和中英文语言资源。
+- 在独立开发目录中用本机专用服务器和测试客户端联机。双方安装时验证海龟状态、外设快照及四档显示。服务端未安装编号牌时，客户端能加入并从连接提示记住箱子的名称，海龟不显示电源框。断开外设后会删除对应名称。测试用的按键和交互代码仅存在于临时副本。
+- 还需人工检查移动海龟、密集设备、光影和多名玩家同时操作的场景。
 
-- `compileJava`：通过，JDK 17，目标 Forge 43.5.0 与 CC:Tweaked 1.101.4。
-- `build`：通过，生成 1.19.2 Forge 重映射 JAR。
-- `selfTest`：通过，布局、电源、封包和边界检查全部通过。检查代码采用独立断言程序，Gradle 默认 JUnit `test` 任务停用，检查由 `selfTest` 执行。
-- JAR 检查：已生成 `cc-names-diffusion-1.0.2+1.19.2-1.101.4.jar`。内含 1.19.2 资源格式、语言文件、三项主类、匹配的 Forge、Minecraft 和 CC:Tweaked 依赖范围，以及 MIT `LICENSE`。
-- `runClient`：已进入 Forge、CC:Tweaked 资源加载和渲染初始化，日志中未发现 `ccnames` 加载异常，随后手动中断进程。
-- `runServer`：已进入 Forge 服务端启动流程，因开发目录没有 `eula.txt` 而按 Minecraft 规则停止，尚未进入世界加载阶段。
-- 实际游戏世界中的标签渲染、按键切换、远程联机行为仍需验收，不在上述自动化结果之内。
+启动游戏前，确认 `run/` 中的存档和端口设置。首次运行 `.\gradlew.bat runClient` 需要联网下载客户端库和游戏资源，缓存完整后可加 `--offline`。只执行 `build` 可能不会下载全部客户端资源。
 
 ## 分支与工作树
 
-仓库使用版本分支隔离 Minecraft 和加载器 API。`main` 保存 1.20.1 Forge，`mc/1.18.2-forge`、`mc/1.19.2-forge`、`mc/1.21.1-neoforge` 和 `mc/26.1.2-neoforge` 分别保存对应版本。推荐将工作树并列放在仓库目录下，避免把一个版本的构建输出混入另一个版本。以下检查命令从 `Work-1.20.1-Forge` 工作树运行。
+本工作树对应 `mc/1.19.2-forge`。以下检查命令从 `Work-1.20.1-Forge` 工作树运行。
 
 ```powershell
 git worktree list
 git -C "..\Work-1.19.2-Forge" status
 ```
 
-从 `Work-1.20.1-Forge` 工作树创建此分支的并列工作树时，先确认分支不存在：
-
-```powershell
-git worktree add "..\Work-1.19.2-Forge" -b mc/1.19.2-forge mc/1.18.2-forge
-```
-
-对于已存在的分支，使用 `git worktree add <路径> <分支名>`。在工作树内执行 Git 命令只会操作该工作树当前分支。提交前确认 `git branch --show-current` 和 `git status`。
+如果本地已有该分支且没有检出到其他工作树，可运行 `git worktree add "..\Work-1.19.2-Forge" mc/1.19.2-forge`。提交前确认 `git branch --show-current` 和 `git status`。
 
 ## 发布检查
 
 1. 确认分支、游戏版本、Forge 与 CC:Tweaked 版本。
-2. 更新 `gradle.properties`、`mods.toml`、README 和更新日志中的版本号。
+2. 更新 `gradle.properties` 中的 `mod_version` 和相关文档。构建时会将版本号写入 `mods.toml`。
 3. 运行 `build` 与 `selfTest`，再按需要启动客户端和服务端。
 4. 检查 `build/libs` 中产物的 `META-INF/mods.toml`、依赖范围和 JAR 内容。
 5. 将对应 JAR 与源码发布到项目的发行页，并保留 MIT 许可证及版权声明。
