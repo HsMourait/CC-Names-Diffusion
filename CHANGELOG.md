@@ -4,7 +4,7 @@
 
 ## 文档补充 — 2026-12-22
 
-- 1.1.1 的两张截图分别标注为“服务器截图”与“服务器缓存记录”；两张均来自服务器环境。
+- 1.1.1 的三张截图按环境标注为单机截图、服务器截图与服务器缓存记录，文件为 docs/screenshots/latest-1.1.1-singleplayer.png、latest-1.1.1.png、latest-1.1.1-server-cache.png。
 - 明确说明：远程服务器未安装本模组（或仅为 1.0.0/1.0.1 旧版）时，海龟不显示电源状态框，只显示编号；不画框不等于关机。本地记忆只记录有线外设名称，不能补足海龟供电状态；电脑供电状态仍来自原版 CC 方块状态。
 - 仅文档变更；未修改源码、JAR、源码 ZIP 或既有版本标签。
 
@@ -27,7 +27,7 @@
 ### 归档
 - 新增 CC-Names-1.1.1-source.zip、CC-Names-1.20.1-Forge-1.1.1.jar。
 - README、NOTICE、CHANGELOG、DEVELOPMENT、docs/PROTOCOL.md、dev 脚本与 dev/README.md 更新；SHA256SUMS.txt 覆盖十二个发布文件。
-- 新增 docs/screenshots/latest-1.1.1.png 与 docs/screenshots/latest-1.1.1-server-cache.png；README 截图标注 1.1.1（服务器截图、服务器缓存记录）、1.0.3、1.0.0。
+- 新增 docs/screenshots/latest-1.1.1-singleplayer.png、docs/screenshots/latest-1.1.1.png 与 docs/screenshots/latest-1.1.1-server-cache.png；README 截图标注 1.1.1（单机、服务器截图、服务器缓存记录）、1.0.3、1.0.0。
 
 ## [1.1.0] — 2026-12-22
 

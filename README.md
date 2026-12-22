@@ -25,6 +25,10 @@ CC 编号牌是一个适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模�
 
 ## 截图
 
+![1.1.1 最新版本（单机）：电脑、海龟与有线外设的标签、供电状态与轮廓](docs/screenshots/latest-1.1.1-singleplayer.png)
+
+1.1.1（最新版本，单机）：电脑与多只海龟（含未分配编号）、有线外设名称、供电状态框和轮廓描边效果。
+
 ![1.1.1 最新版本（服务器截图）：标签、轮廓描边与距离淡化效果](docs/screenshots/latest-1.1.1.png)
 
 1.1.1（最新版本，服务器截图）：附近标签、轮廓描边与距离淡化效果。
@@ -98,7 +102,7 @@ Windows，Python 3.11+，JDK 17 或更高版本。构建使用本机已安装的
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 构建、测试、开发与发布流程 |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | 频道 <code>ccnames:nearby</code>、快照二进制格式、客户端模式与本地记忆 |
 | [dev/README.md](dev/README.md) | 21 个开发脚本的用途与本地参考文件生成说明 |
-| [docs/screenshots](docs/screenshots/) | README 使用的四张截图（1.1.1 服务器截图与服务器缓存记录、1.0.3、1.0.0） |
+| [docs/screenshots](docs/screenshots/) | README 使用的五张截图（1.1.1 单机、服务器截图、服务器缓存记录，1.0.3、1.0.0） |
 | src/ccnames、resources、tests、build.py | 1.1.1 源码、资源、测试与构建脚本 |
 | <code>CC-Names-*.jar</code>、<code>CC-Names-*-source.zip</code> | 六个版本的原始二进制与源码包 |
 | [SHA256SUMS.txt](SHA256SUMS.txt) | 十二个发布文件的 SHA-256 |
