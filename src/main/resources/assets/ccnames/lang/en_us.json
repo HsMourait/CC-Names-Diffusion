@@ -1,12 +1,14 @@
 {
-  "category.ccnames": "CC Names: Diffusion",
+  "category.ccnames": "CC Names",
   "key.ccnames.mode": "Cycle CC labels",
-  "ccnames.nearby": "CC Names: Diffusion · Nearby",
-  "ccnames.focus": "CC Names: Diffusion · Crosshair only",
-  "ccnames.off": "CC Names: Diffusion · Off",
+  "ccnames.through": "CC Names: Through walls (distance fade)",
+  "ccnames.visible": "CC Names: Visible only (no walls)",
+  "ccnames.focus": "CC Names: Crosshair only",
+  "ccnames.off": "CC Names: Off",
   "ccnames.computer": "Computer",
   "ccnames.turtle": "Turtle",
   "ccnames.unassigned": "No ID",
+  "ccnames.history": "History",
   "ccnames.connected": "Linked",
   "ccnames.unavailable": "Linked | Name not synced"
 }

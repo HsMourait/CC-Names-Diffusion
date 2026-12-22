@@ -34,7 +34,7 @@ public final class CCNames {
     private static final String PROTOCOL = "1";
     static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
         new ResourceLocation(ID, "nearby"), () -> PROTOCOL,
-        PROTOCOL::equals, PROTOCOL::equals);
+        NetworkRegistry.acceptMissingOr(PROTOCOL), NetworkRegistry.acceptMissingOr(PROTOCOL));
     static BiConsumer<Snapshot, Connection> receive = (packet, connection) -> {};
     private final Map<ServerPlayer, Snapshot> previous = new WeakHashMap<>();
 
