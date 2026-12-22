@@ -17,6 +17,16 @@ CC 编号牌是一个适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模�
 
 每个发布页提供对应版本的 JAR 与源码 ZIP。仓库根目录也保留三个版本的原始 JAR 和源码 ZIP；标签 v1.0.0、v1.0.1、v1.0.2 分别指向对应版本提交。当前版本为 1.0.2。
 
+## 截图
+
+![电脑与海龟的供电状态标签，以及有线外设名 barrel_221](docs/screenshots/power-status-and-peripheral.png)
+
+电脑和海龟编号旁的方框显示供电状态（绿色为开机，灰色为关机）；右侧金色标签为已激活有线外设名 barrel_221。
+
+![多台电脑、海龟与有线外设附近的标签](docs/screenshots/nearby-labels-crowded.jpg)
+
+靠近多台电脑、海龟与有线外设时的标签；“已接入”表示有线调制解调器已连接，但没有收到具体外设名。
+
 ## 安装
 
 1. 从对应 Release 下载 JAR，例如 CC-Names-1.20.1-Forge-1.0.2.jar。退出游戏后将它放入 HBF 版本目录的 mods 文件夹，与 CC:Tweaked 并列，不要覆盖原模组。例如 PCL 版本隔离目录中的 <code>versions/HBF/mods</code>。
@@ -48,6 +58,7 @@ CC 编号牌是一个适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模�
 | [CHANGELOG.md](CHANGELOG.md) | 三个版本的变化与验证记录 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 构建、测试、开发与发布流程 |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | 频道 ccnames:nearby、快照二进制格式与兼容性 |
+| [docs/screenshots](docs/screenshots/) | 上方截图的原图 |
 | [dev/README.md](dev/README.md) | 开发脚本用途与本地参考文件生成说明 |
 | src/ccnames、resources、tests、build.py | 1.0.2 源码、资源、测试与构建脚本 |
 | <code>CC-Names-*.jar</code>、<code>CC-Names-*-source.zip</code> | 三个版本的原始二进制与源码包 |

@@ -2,6 +2,12 @@
 
 本仓库按模组版本标签保存 1.0.0、1.0.1、1.0.2。日期依据原版本记录；1.0.2 为当前版本。原始 JAR 与源码 ZIP 的字节未改变。
 
+## 文档与截图 — 2026-12-22
+
+- README 新增截图章节，展示电脑/海龟供电状态框、编号与有线外设名。
+- 新增 docs/screenshots/power-status-and-peripheral.png 与 docs/screenshots/nearby-labels-crowded.jpg。
+- 仅文档与图片变更；未修改模组源码、JAR、源码 ZIP，也未移动既有版本标签。
+
 ## [1.0.2] — 2026-12-19
 
 ### 新增
