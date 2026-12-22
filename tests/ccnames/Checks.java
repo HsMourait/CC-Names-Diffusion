@@ -143,6 +143,6 @@ public final class Checks {
         var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
         assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
         System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
-        layout(); outlines(); power(); packets();
+        layout(); outlines(); power(); packets(); MemoryChecks.run();
     }
 }

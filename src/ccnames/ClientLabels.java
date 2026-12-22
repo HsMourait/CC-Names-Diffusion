@@ -19,6 +19,11 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.event.TickEvent;
@@ -28,7 +33,7 @@ import org.joml.Matrix4f;
 
 @Mod.EventBusSubscriber(modid=CCNames.ID, value=Dist.CLIENT)
 public final class ClientLabels {
-    private static final int COMPUTER=0xFF89D6FF, TURTLE=0xFF83F5BC, LINK=0xFFFFD084, UNKNOWN=0xFFB2BDCB;
+    private static final int COMPUTER=0xFF89D6FF, TURTLE=0xFF83F5BC, LINK=0xFFFFD084, HISTORY=0xFFFF9148, UNKNOWN=0xFFB2BDCB;
     private static final KeyMapping KEY = new KeyMapping("key.ccnames.mode", 297, "category.ccnames"); // F8
     private enum Mode { NEARBY, FOCUS, OFF }
     private static Mode mode = Mode.NEARBY;
@@ -51,9 +56,24 @@ public final class ClientLabels {
         }
     }
     private static void reset(ClientLevel level) {
+        ClientMemory.reset(level);
         world = level; snapshot = null; projection = null; dirty = true;
         tags.clear(); byModem.clear(); visible = List.of();
     }
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void use(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getLevel() instanceof ClientLevel client) || event.getUseBlock()==Event.Result.DENY) return;
+        var mc=Minecraft.m_91087_();
+        if (client!=mc.f_91073_ || event.getEntity()!=mc.f_91074_) return;
+        if (world!=client) reset(client);
+        ClientMemory.click(event.getPos());
+    }
+    @SubscribeEvent(priority=EventPriority.HIGHEST)
+    public static void system(ClientChatReceivedEvent.System event) {
+        if (world!=null && world==Minecraft.m_91087_().f_91073_ && !event.isOverlay()
+                && ClientMemory.notice(event.getMessage())) dirty=true;
+    }
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { reset(null); }
     private static void accept(CCNames.Snapshot packet, Connection connection) {
         var mc = Minecraft.m_91087_();
         if (mc.f_91073_ == null || mc.m_91403_() == null || mc.m_91403_().m_104910_() != connection ||
@@ -73,6 +93,7 @@ public final class ClientLabels {
             dirty = true;
         }
         if (mc.m_91104_()) return;
+        ClientMemory.tick();
         if (snapshot != null && ++age > 100) { snapshot = null; dirty = true; }
         if (mode != Mode.OFF && (++tick%5 == 0 || dirty)) {
             refresh(mc); dirty = false;
@@ -93,12 +114,14 @@ public final class ClientLabels {
             var shape = world.m_8055_(pos).m_60808_(world,pos);
             bounds = shape.m_83281_() ? new AABB(0,0,0,1,1,1) : shape.m_83215_();
         }
-        void link(BlockPos modem, String name) {
+        void link(BlockPos modem, String name) { link(modem,name,false); }
+        void link(BlockPos modem, String name, boolean history) {
             if (!modems.contains(modem)) {
                 modems.add(modem);
                 byModem.computeIfAbsent(modem, k -> new ArrayList<>()).add(this);
             }
-            if (name == null) lines.add(new Line(tr("connected"), tr("unavailable"), UNKNOWN));
+            if (name == null) lines.add(new Line(pos.equals(modem) ? tr("connected") : ClientMemory.unknown(pos),tr("unavailable"),UNKNOWN));
+            else if (history) lines.add(new Line(Layout.shortName(name),tr("history")+" · "+name,HISTORY));
             else lines.add(new Line(Layout.shortName(name), name, LINK));
         }
     }
@@ -125,10 +148,16 @@ public final class ClientLabels {
                 if (!world.m_46749_(target)) return;
                 String name = null;
                 for (var link : names.getOrDefault(p, List.of())) if (link.side() == face) name = link.name();
-                tag(target).link(p,name);
+                var cached = snapshot==null ? ClientMemory.cached(p) : List.<String>of();
+                if (name==null && cached.size()==1) tag(target).link(p,cached.get(0),true);
+                else tag(target).link(p,name);
             } else if (be instanceof WiredModemFullBlockEntity full && CCNames.active(full)) {
                 var links = names.get(p);
-                if (links == null) tag(p).link(p,null);
+                if (links == null) {
+                    var cached = snapshot==null ? ClientMemory.cached(p) : List.<String>of();
+                    if (cached.isEmpty()) tag(p).link(p,null);
+                    else for (String name : cached) tag(p).link(p,name,true);
+                }
                 else for (var link : links) if (world.m_46749_(link.device())) tag(link.device()).link(p,link.name());
             }
         });

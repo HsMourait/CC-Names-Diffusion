@@ -7,6 +7,7 @@
   "ccnames.computer": "Computer",
   "ccnames.turtle": "Turtle",
   "ccnames.unassigned": "No ID",
+  "ccnames.history": "History",
   "ccnames.connected": "Linked",
   "ccnames.unavailable": "Linked | Name not synced"
 }
