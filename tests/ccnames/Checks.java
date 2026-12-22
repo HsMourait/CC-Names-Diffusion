@@ -34,6 +34,48 @@ public final class Checks {
         assert Layout.place(new Layout.Point(0,0),70,13,640,320,busy)==null;
         System.out.println("PASS: projection, clipping, non-overlap, short names");
     }
+    static void outlines() {
+        var matrix=new Matrix4f().perspective((float)Math.toRadians(90),2,.05f,100);
+        var outline=new Outline();
+        var box=new net.minecraft.world.phys.AABB(-.5,-.5,-.5,.5,.5,.5);
+        var edges=new ArrayList<float[]>();
+        Outline.Stroke sink=(x,y,u,v,color)->{
+            assert color==123;
+            for (float c : new float[]{x,u}) assert c>=-.01 && c<=640.01 : c;
+            for (float c : new float[]{y,v}) assert c>=-.01 && c<=320.01 : c;
+            edges.add(new float[]{x,y,u,v});
+        };
+        int top=outline.project(matrix,box,0,0,-4,640,320,123,sink);
+        assert edges.size()==4 && top==137 : edges.size()+" "+top;
+        var p=new Layout.Point(320,160);
+        var label=Layout.placeLabel(p,top,60,13,640,320,List.of());
+        assert label.bottom()==top-2 && label.right()-label.left()==60;
+        var second=Layout.placeLabel(p,top,60,13,640,320,List.of(label));
+        assert second!=null && !second.touches(label);
+        edges.clear();
+        outline.project(matrix,box,1,1,-4,640,320,123,sink);
+        assert edges.size()==6 : edges.size(); // silhouette, not hidden internal edges
+        edges.clear();
+        outline.project(matrix,box,0,0,4,640,320,123,sink);
+        outline.project(matrix,box,0,0,-110,640,320,123,sink);
+        outline.project(matrix,box,50,0,-4,640,320,123,sink);
+        outline.project(matrix,box,0,0,0,640,320,123,sink);
+        assert edges.isEmpty();
+        outline.project(matrix,box,8,0,-4,640,320,123,sink);
+        assert !edges.isEmpty(); // center at viewport edge, partially visible
+        edges.clear();
+        outline.project(matrix,box,.55,0,-.35,640,320,123,sink);
+        assert !edges.isEmpty(); // straddles the camera plane
+        var random=new Random(101);
+        for (int i=0;i<2000;i++) {
+            edges.clear();
+            var view=new Matrix4f(matrix).rotateY(random.nextFloat()*6.28f).rotateX(random.nextFloat()*3.14f);
+            outline.project(view,box,random.nextDouble()*6-3,random.nextDouble()*6-3,
+                    random.nextDouble()*6-3,640,320,123,sink);
+            assert edges.size()<=6;
+        }
+        System.out.println("PASS: silhouettes, top labels, viewport/near clipping, 2000 camera transforms");
+    }
     static void power() {
         for (var state : dan200.computercraft.shared.computer.core.ComputerState.values()) {
             var expected = state.name().equals("OFF") ? Layout.Power.OFF : Layout.Power.ON;
@@ -101,6 +143,6 @@ public final class Checks {
         var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
         assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
         System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);
-        layout(); power(); packets();
+        layout(); outlines(); power(); packets();
     }
 }

@@ -14,7 +14,8 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.ClipContext;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
@@ -38,6 +39,7 @@ public final class ClientLabels {
     private static final Map<BlockPos,Tag> tags = new LinkedHashMap<>();
     private static final Map<BlockPos,List<Tag>> byModem = new HashMap<>();
     private static List<Tag> visible = List.of();
+    private static final Outline OUTLINE = new Outline();
     private static Matrix4f projection;
     private static Vec3 camera;
 
@@ -84,7 +86,13 @@ public final class ClientLabels {
         final BlockPos pos;
         final List<Line> lines = new ArrayList<>();
         final List<BlockPos> modems = new ArrayList<>();
-        Tag(BlockPos pos) { this.pos = pos; }
+        final AABB bounds;
+        int top;
+        Tag(BlockPos pos) {
+            this.pos = pos;
+            var shape = world.m_8055_(pos).m_60808_(world,pos);
+            bounds = shape.m_83281_() ? new AABB(0,0,0,1,1,1) : shape.m_83215_();
+        }
         void link(BlockPos modem, String name) {
             if (!modems.contains(modem)) {
                 modems.add(modem);
@@ -128,20 +136,12 @@ public final class ClientLabels {
         Vec3 eye = mc.f_91063_.m_109153_().m_90583_();
         var ordered = new ArrayList<>(tags.values());
         ordered.sort(Comparator.comparingDouble(t -> eye.m_82557_(t.pos.m_252807_())));
-        var result = new ArrayList<Tag>();
-        for (Tag t : ordered) {
-            if (clear(mc, eye, t.pos, t) || t.modems.stream().anyMatch(p -> clear(mc,eye,p,t))) result.add(t);
-        }
-        visible = result;
-    }
-    private static boolean clear(Minecraft mc, Vec3 eye, BlockPos end, Tag t) {
-        var hit = world.m_45547_(new ClipContext(eye,end.m_252807_(),ClipContext.Block.COLLIDER,
-            ClipContext.Fluid.NONE,mc.f_91074_));
-        return hit.m_6662_() == HitResult.Type.MISS || hit.m_82425_().equals(t.pos) || t.modems.contains(hit.m_82425_());
+        // Walls do not filter labels or silhouettes. The scan still visits loaded chunks only.
+        visible = ordered;
     }
     // This stage has the world view pose. Forge 47's AFTER_LEVEL supplies a different stack.
     @SubscribeEvent public static void view(RenderLevelStageEvent e) {
-        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || mode != Mode.NEARBY) return;
+        if (e.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || mode == Mode.OFF) return;
         camera = e.getCamera().m_90583_();
         projection = new Matrix4f(e.getProjectionMatrix()).mul(e.getPoseStack().m_85850_().m_252922_());
     }
@@ -156,6 +156,17 @@ public final class ClientLabels {
             var p = hit.m_82425_();
             if (tags.containsKey(p)) focus.add(tags.get(p));
             focus.addAll(byModem.getOrDefault(p, List.of()));
+        }
+        // Draw before the text, including focused blocks and labels dropped by collision handling.
+        if (projection != null && (mode == Mode.NEARBY || !focus.isEmpty())) {
+            var strokes = new Strokes(g);
+            Collection<Tag> targets = mode == Mode.NEARBY ? visible : focus;
+            for (Tag t : targets) {
+                int color = t.lines.get(0).color;
+                t.top = OUTLINE.project(projection,t.bounds,t.pos.m_123341_()-camera.f_82479_,
+                    t.pos.m_123342_()-camera.f_82480_,t.pos.m_123343_()-camera.f_82481_,w,h,color,strokes);
+            }
+            g.m_280262_();
         }
         List<Layout.Box> busy = new ArrayList<>();
         busy.add(new Layout.Box(w/2-6,h/2-6,w/2+6,h/2+6));
@@ -178,12 +189,13 @@ public final class ClientLabels {
             if (xy == null) continue;
             int width = 0;
             for (var l : t.lines) width = Math.max(width,l.width(l.brief));
-            var box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
+            int height = t.lines.size()*13;
+            var box = Layout.placeLabel(xy,t.top,width,height,w,h,busy);
             boolean compact = box == null;
             if (compact) {
                 width = 0;
                 for (var l : t.lines) width = Math.max(width,l.width(Layout.numberOnly(l.brief)));
-                box = Layout.place(xy,width,t.lines.size()*13,w,h,busy);
+                box = Layout.placeLabel(xy,t.top,width,height,w,h,busy);
                 if (box == null) continue;
             }
             busy.add(box);
@@ -194,11 +206,36 @@ public final class ClientLabels {
             }
             // Anchor a shifted label back to its device, without drawing across the crosshair.
             int anchor = Math.max(box.top(), Math.min(box.bottom(),xy.y()));
+            if (anchor == t.top-2) continue;
             if (Math.abs(anchor-xy.y()) >= 3 && (Math.abs(xy.x()-w/2)>6 || Math.abs(xy.y()-h/2)>24)) {
                 int color = t.lines.get(0).color;
                 g.m_280509_(xy.x(),Math.min(anchor,xy.y()),xy.x()+1,Math.max(anchor,xy.y()),0x99000000|(color&0xffffff));
                 g.m_280509_(xy.x()-1,xy.y()-1,xy.x()+2,xy.y()+2,color);
             }
+        }
+    }
+    // Same GUI buffer as fill(), but batch all sloped edges in one pass.
+    private static final class Strokes implements Outline.Stroke {
+        private final Matrix4f pose;
+        private final VertexConsumer buffer;
+        Strokes(GuiGraphics g) {
+            pose = g.m_280168_().m_85850_().m_252922_();
+            buffer = g.m_280091_().m_6299_(RenderType.m_285907_());
+        }
+        public void line(float x, float y, float u, float v, int color) {
+            float len=(float)Math.hypot(u-x,v-y);
+            float nx=(y-v)/len, ny=(u-x)/len;
+            // Narrow dark keyline preserves contrast on snow and other bright surfaces.
+            quad(x,y,u,v,nx,ny,1.12f,0xAD07101C);
+            quad(x,y,u,v,nx,ny,.56f,color);
+        }
+        private void quad(float x,float y,float u,float v,float nx,float ny,float r,int color) {
+            float a=nx*r, b=ny*r;
+            vertex(x+a-b,y+b+a,color); vertex(u+a+b,v+b-a,color);
+            vertex(u-a+b,v-b-a,color); vertex(x-a-b,y-b+a,color);
+        }
+        private void vertex(float x,float y,int c) {
+            buffer.m_252986_(pose,x,y,0).m_6122_((c>>16)&255,(c>>8)&255,c&255,c>>>24).m_5752_();
         }
     }
     private static void draw(GuiGraphics g, Layout.Box box, String text, Line line) {

@@ -15,7 +15,7 @@ for x in json.loads((profile/(profile.name+'.json')).read_text(encoding='utf-8-s
         p=lib/x['downloads']['artifact']['path']
         if p.is_file(): paths.append(p)
 cp=os.pathsep.join(map(str,dict.fromkeys(paths)))
-out=root/'CC-Names-1.20.1-Forge-1.0.2.jar'
+out=root/'CC-Names-1.20.1-Forge-1.0.3.jar'
 def compile_to(src,dest,classpath):
     subprocess.run(['javac','--release','17','-encoding','UTF-8','-proc:none','-classpath',classpath,'-d',str(dest),*map(str,src.rglob('*.java'))],check=True)
 def installed_cc():

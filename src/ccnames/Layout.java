@@ -30,6 +30,17 @@ final class Layout {
         if (!v.isFinite() || v.w <= 0 || Math.abs(v.z) > v.w || Math.abs(v.x) > v.w || Math.abs(v.y) > v.w) return null;
         return new Point(Math.round((1+v.x/v.w)*width/2), Math.round((1-v.y/v.w)*height/2));
     }
+    static Box placeLabel(Point p, int top, int width, int height, int w, int h, List<Box> busy) {
+        // Keep small, distant devices visible instead of covering them with their own label.
+        int x=p.x-width/2;
+        if (top<=p.y && top>height+2 && x>=1 && x+width<w) {
+            Box above=new Box(x,top-2-height,x+width,top-2);
+            boolean free=true;
+            for (Box b : busy) if (above.touches(b)) { free=false; break; }
+            if (free) return above;
+        }
+        return place(p,width,height,w,h,busy);
+    }
     static Box place(Point point, int width, int height, int screenW, int screenH, List<Box> busy) {
         int left = point.x - width/2;
         if (left < 1 || left+width >= screenW) return null;
