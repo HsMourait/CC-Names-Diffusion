@@ -23,9 +23,13 @@ CC 编号牌是一个适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked 附加模�
 
 ## 截图
 
-![1.1.1 最新版本：标签、轮廓描边与距离淡化效果](docs/screenshots/latest-1.1.1.png)
+![1.1.1 最新版本（服务器截图）：标签、轮廓描边与距离淡化效果](docs/screenshots/latest-1.1.1.png)
 
-1.1.1（最新版本）：附近标签、轮廓描边与距离淡化效果。
+1.1.1（最新版本，服务器截图）：附近标签、轮廓描边与距离淡化效果。
+
+![1.1.1 最新版本（服务器缓存记录）：多外设标签与轮廓描边](docs/screenshots/latest-1.1.1-server-cache.png)
+
+1.1.1（最新版本，服务器缓存记录）：服务器环境中的多组外设标签、编号缩写与轮廓描边效果。
 
 ![1.0.3：电脑与海龟的供电状态标签，以及有线外设名 barrel_221](docs/screenshots/power-status-and-peripheral.png)
 
@@ -91,7 +95,7 @@ Windows，Python 3.11+，JDK 17 或更高版本。构建使用本机已安装的
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 构建、测试、开发与发布流程 |
 | [docs/PROTOCOL.md](docs/PROTOCOL.md) | 频道 <code>ccnames:nearby</code>、快照二进制格式、客户端模式与本地记忆 |
 | [dev/README.md](dev/README.md) | 21 个开发脚本的用途与本地参考文件生成说明 |
-| [docs/screenshots](docs/screenshots/) | README 使用的三张截图（1.1.1、1.0.3、1.0.0） |
+| [docs/screenshots](docs/screenshots/) | README 使用的四张截图（1.1.1 服务器截图与服务器缓存记录、1.0.3、1.0.0） |
 | src/ccnames、resources、tests、build.py | 1.1.1 源码、资源、测试与构建脚本 |
 | <code>CC-Names-*.jar</code>、<code>CC-Names-*-source.zip</code> | 六个版本的原始二进制与源码包 |
 | [SHA256SUMS.txt](SHA256SUMS.txt) | 十二个发布文件的 SHA-256 |

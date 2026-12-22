@@ -21,7 +21,7 @@
 ### 归档
 - 新增 CC-Names-1.1.1-source.zip、CC-Names-1.20.1-Forge-1.1.1.jar。
 - README、NOTICE、CHANGELOG、DEVELOPMENT、docs/PROTOCOL.md、dev 脚本与 dev/README.md 更新；SHA256SUMS.txt 覆盖十二个发布文件。
-- 新增 docs/screenshots/latest-1.1.1.png；README 截图按版本标注为 1.1.1（最新）、1.0.3、1.0.0。
+- 新增 docs/screenshots/latest-1.1.1.png 与 docs/screenshots/latest-1.1.1-server-cache.png；README 截图标注 1.1.1（服务器截图、服务器缓存记录）、1.0.3、1.0.0。
 
 ## [1.1.0] — 2026-12-22
 
