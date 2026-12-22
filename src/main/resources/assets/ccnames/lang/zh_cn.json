@@ -1,12 +1,14 @@
 {
-  "category.ccnames": "CC 编号牌",
+  "key.category.ccnames.category": "CC 编号牌",
   "key.ccnames.mode": "切换编号显示模式",
-  "ccnames.nearby": "CC 编号牌 · 附近",
+  "ccnames.through": "CC 编号牌 · 穿墙（距离淡化）",
+  "ccnames.visible": "CC 编号牌 · 仅可见（不穿墙）",
   "ccnames.focus": "CC 编号牌 · 仅准星",
   "ccnames.off": "CC 编号牌 · 已关闭",
   "ccnames.computer": "电脑",
   "ccnames.turtle": "海龟",
   "ccnames.unassigned": "未分配",
+  "ccnames.history": "历史记录",
   "ccnames.connected": "已接入",
   "ccnames.unavailable": "已接入 · 未收到外设名"
 }

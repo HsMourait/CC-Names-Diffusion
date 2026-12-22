@@ -131,7 +131,7 @@ public final class CCNames implements ModInitializer {
     }
 
     private void onPlayerTick(ServerPlayer player) {
-        if (player.tickCount % 10 != 0) return;
+        if (player.tickCount % 10 != 0 || !ServerPlayNetworking.canSend(player, Snapshot.TYPE)) return;
         var level = player.level();
         var links = new ArrayList<Link>();
         var turtles = new HashMap<BlockPos, TurtlePower>();
@@ -144,7 +144,7 @@ public final class CCNames implements ModInitializer {
         });
         var packet = new Snapshot(level.dimension().identifier(), List.copyOf(links), Map.copyOf(turtles));
         if (!packet.equals(previous.put(player, packet)) || player.tickCount % 60 == 0) {
-            if (ServerPlayNetworking.canSend(player, Snapshot.TYPE)) ServerPlayNetworking.send(player, packet);
+            ServerPlayNetworking.send(player, packet);
         }
     }
 }
