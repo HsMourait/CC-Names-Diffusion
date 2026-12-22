@@ -2,7 +2,7 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 的格式。
 
-## [Unreleased]
+## [1.0.2] - 2026-12-22
 
 ### Added
 
