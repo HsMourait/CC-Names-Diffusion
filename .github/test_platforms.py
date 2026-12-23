@@ -36,6 +36,20 @@ class Distribution(unittest.TestCase):
             [dict(id=1, name="1.18.2"), dict(id=2, name="Forge"), dict(id=3, name="1.18.2")],
         ]
 
+    def test_initial_batch(self):
+        os.environ.update(TARGET="remaining-six", PLATFORM="modrinth", MODE="publish")
+        self.assertEqual(p.selection()[1], [t for t in p.ccnd.TARGETS if t != "1.18.2-forge"])
+        os.environ["PLATFORM"] = "both"
+        with self.assertRaises(ValueError):
+            p.selection()
+        mr = self.data["modrinth"]
+        self.assertEqual(mr["version_number"], "1.1.1+1.18.2-1.101.3")
+        self.assertEqual(mr["name"], "CC Names: Diffusion 1.1.1+1.18.2-1.101.3 [Forge]")
+        self.assertTrue(mr["changelog"].startswith("Initial release on Modrinth."))
+        update = p.metadata("1.1.2", "1.21.1-fabric", "1.122.0", "changes")["modrinth"]
+        self.assertEqual(update["name"], "CC Names: Diffusion 1.1.2+1.21.1-fabric-1.122.0 [Fabric]")
+        self.assertTrue(update["changelog"].startswith("Updated to version 1.1.2."))
+
     def test_all_targets(self):
         for target in p.ccnd.TARGETS:
             mc, loader = target.split("-")

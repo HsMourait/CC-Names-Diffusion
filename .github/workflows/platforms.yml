@@ -7,7 +7,7 @@ on:
         type: string
         required: true
       target:
-        description: 'Minecraft 版本与加载器'
+        description: 'Minecraft 版本与加载器（remaining-six 仅限 Modrinth 1.1.1，排除 1.18.2 Forge）'
         type: choice
         default: all
         required: true
@@ -20,6 +20,7 @@ on:
           - 1.21.1-neoforge
           - 26.1.2-fabric
           - 26.1.2-neoforge
+          - remaining-six
       platform:
         description: '发布平台（both 为两站）'
         type: choice

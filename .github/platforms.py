@@ -12,6 +12,9 @@ from uuid import uuid4
 import ccnd
 
 MR = "J2Jr2Xmb"
+MR_INITIAL = "1.1.1"
+MR_REMAINING = ("1.19.2-forge", "1.20.1-fabric", "1.21.1-fabric",
+                "1.21.1-neoforge", "26.1.2-fabric", "26.1.2-neoforge")
 CF = 1897085
 CCT = "gu7yAYhd"
 SITES = {
@@ -29,6 +32,9 @@ def summary(line):
 
 def selection():
     version, target, platform, mode = (os.environ[k] for k in ("VERSION", "TARGET", "PLATFORM", "MODE"))
+    if target == "remaining-six" and platform == "modrinth" and version == MR_INITIAL:
+        if mode in ("preview", "check", "publish"):
+            return version, list(MR_REMAINING), [platform], mode
     if (not re.fullmatch(ccnd.VERSION, version) or target not in (*ccnd.TARGETS, "all")
             or platform not in (*SITES, "both") or mode not in ("preview", "check", "publish")):
         raise ValueError("Invalid distribution inputs")
@@ -57,6 +63,11 @@ def download(tag):
 def metadata(version, target, cc, changes):
     mc, loader = target.split("-")
     name = f"CC Names: Diffusion {version} · {mc} {ccnd.LOADERS[loader]}"
+    suffix = "-fabric" if loader == "fabric" else ""
+    number = f"{version}+{mc}{suffix}-{cc}"
+    intro = "Initial release on Modrinth." if version == MR_INITIAL else f"Updated to version {version}."
+    mr_notes = (intro + "\n\nFor full details, see the [changelog on GitHub]"
+                "(https://github.com/HsMourait/CC-Names-Diffusion/blob/Description/CHANGELOG_en.md).")
     requirement = f"CC:Tweaked {cc}" + ("+ · Fabric API" if loader == "fabric" else "")
     notes = f"**{requirement}**\n\n{changes}"
     deps = [(CCT, "cc-tweaked", "282001")]
@@ -64,8 +75,8 @@ def metadata(version, target, cc, changes):
         deps.append(("P7dR8mSH", "fabric-api", "306612"))
     return {
         "modrinth": dict(
-            project_id=MR, name=name, version_number=f"{version}-mc{target}-cct{cc}",
-            changelog=notes, version_type="release", featured=False,
+            project_id=MR, name=f"CC Names: Diffusion {number} [{ccnd.LOADERS[loader]}]",
+            version_number=number, changelog=mr_notes, version_type="release", featured=False,
             environment="client_only_server_optional", game_versions=[mc], loaders=[loader],
             file_parts=["file"], primary_file="file",
             dependencies=[dict(project_id=mid, dependency_type="required") for mid, _, _ in deps]),
@@ -113,6 +124,8 @@ def prepare():
         (MANIFESTS / f"{target}.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                                   encoding="utf-8")
         summary(f"- {tag} · SHA-256 {digest}")
+        if "modrinth" in sites:
+            summary(f"  - `{data['modrinth']['name']}`")
 
 
 def multipart(field, metadata, jar):
