@@ -41,7 +41,17 @@ jobs:
           distribution: temurin
           java-version: ${{ steps.config.outputs.java }}
       - name: Build and run CCND checks
-        run: bash ./gradlew --no-daemon --console=plain build selfTest
+        shell: bash
+        run: |
+          if ! bash ./gradlew --no-daemon --console=plain --max-workers=3 -Dorg.gradle.jvmargs=-Xmx3g build selfTest 2>&1 | tee "$RUNNER_TEMP/build.log"; then
+            {
+              echo '### Gradle failure'
+              echo '~~~'
+              tail -60 "$RUNNER_TEMP/build.log"
+              echo '~~~'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ccnd-${{ steps.config.outputs.platform }}
