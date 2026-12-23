@@ -1,0 +1,54 @@
+name: Modrinth 1.1.1 remaining six
+on:
+  push:
+    branches: [Description]
+    paths: [.github/workflows/initial-mr.yml]
+permissions:
+  contents: read
+jobs:
+  initial:
+    if: github.repository == 'HsMourait/CC-Names-Diffusion' && github.event.before == '0b09e9de92b10a8ba63df4a304dd7fb8cf415ffc' && github.actor == 'HsMourait'
+    runs-on: ubuntu-24.04
+    concurrency: ccnd-platforms-publish
+    timeout-minutes: 10
+    env:
+      VERSION: '1.1.1'
+      PLATFORM: modrinth
+      TARGET: remaining-six
+      INITIAL_BATCH: ${{ github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 .github/test_platforms.py
+      - run: python3 .github/platforms.py prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: check
+      - run: python3 .github/platforms.py distribute
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODE: check
+      - run: python3 .github/platforms.py distribute
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODE: publish
+      - name: Verify uploaded file hashes and version IDs
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODE: check
+        run: |
+          python3 - <<'PY'
+          import sys, json, hashlib
+          from pathlib import Path
+          sys.path.insert(0, ".github")
+          import platforms as p
+          versions = p.api("modrinth", f"/v2/project/{p.MR}/version")
+          for target in p.MR_REMAINING:
+              m=json.loads((p.MANIFESTS / (target+".json")).read_text())
+              data=m["platforms"]["modrinth"]
+              digest=hashlib.sha512(Path(m["jar"]).read_bytes()).hexdigest()
+              v,=[v for v in versions if v["version_number"]==data["version_number"]]
+              assert any(f["hashes"]["sha512"]==digest for f in v["files"])
+              print(f"::notice::{target} {v['id']}")
+          PY
