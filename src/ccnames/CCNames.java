@@ -104,7 +104,7 @@ public final class CCNames {
 
     static Direction activeFace(CableBlockEntity cable) {
         var state = cable.m_58900_().m_61143_(CableBlock.MODEM);
-        return state.isPeripheralOn() ? state.getFacing() : null;
+        return ModemState.connected(state) ? state.getFacing() : null;
     }
     static boolean active(WiredModemFullBlockEntity modem) {
         return modem.m_58900_().m_61143_(WiredModemFullBlock.PERIPHERAL_ON);

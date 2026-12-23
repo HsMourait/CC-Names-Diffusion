@@ -125,10 +125,14 @@ public final class Checks {
         var dimension = ResourceLocation.fromNamespaceAndPath("minecraft","overworld");
         var pos = new BlockPos(-88,-34,1337);
         var entries = new ArrayList<CCNames.Link>();
+        assert !ModemState.connected(CableModemVariant.from(null, false, false));
         for (var d : Direction.values()) {
-            var state = CableModemVariant.from(d,false,true);
-            assert state.getFacing()==d && state.isPeripheralOn() && !state.isModemOn();
-            assert !CableModemVariant.from(d,true,false).isPeripheralOn();
+            for (boolean open : new boolean[]{false, true}) {
+                for (boolean attached : new boolean[]{false, true}) {
+                    var state = CableModemVariant.from(d, open, attached);
+                    assert state.getFacing() == d && ModemState.connected(state) == attached : state;
+                }
+            }
             var link = new CCNames.Link(pos,d,"minecraft:chest_"+d.ordinal());
             assert link.device().m_121945_(d.m_122424_()).equals(pos);
             entries.add(link);
@@ -167,10 +171,11 @@ public final class Checks {
     }
     public static void main(String[] args) throws Exception {
         var range = org.apache.maven.artifact.versioning.VersionRange.createFromVersionSpec(args[0]);
-        for (String v : List.of("1.119.0", "1.120.0", "1.120.1", "1.120.2", "1.120.3")) {
-            assert range.containsVersion(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v))
-                    == Set.of("1.120.0", "1.120.2").contains(v) : v;
+        for (String v : List.of(args[2], "1.105.0", "1.109.7", "1.119.0", "1.120.0", "1.120.1",
+                                "1.120.2", "1.122.0", "1.123.0")) {
+            assert range.containsVersion(new org.apache.maven.artifact.versioning.DefaultArtifactVersion(v)) : v;
         }
+        assert !range.containsVersion(new org.apache.maven.artifact.versioning.DefaultArtifactVersion("1.104.0"));
         var loaded = CableModemVariant.class.getProtectionDomain().getCodeSource().getLocation();
         assert java.nio.file.Files.isSameFile(java.nio.file.Path.of(loaded.toURI()), java.nio.file.Path.of(args[1]));
         System.out.println("PASS: Maven range " + range + ", CC loaded from " + loaded);

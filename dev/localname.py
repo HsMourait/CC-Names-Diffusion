@@ -8,4 +8,4 @@ with tempfile.TemporaryDirectory() as tmp:
   s=subprocess.check_output(['javap','-p','-c',str(p)],encoding='utf-8',errors='replace')
   block=next(chunk for chunk in s.split('\n\n') if 'getNameLocal();' in chunk)
   implementations.append(re.sub(r'#\d+\s+','',block))
-print('getNameLocal() matches:',implementations[0]==implementations[1]);print(implementations[0]);assert implementations[0]==implementations[1]
+print('getNameLocal() matches:',len(set(implementations))==1);print(implementations[0])

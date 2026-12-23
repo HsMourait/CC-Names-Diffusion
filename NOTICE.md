@@ -16,7 +16,7 @@ CC 编号牌（CC Names）— 适用于 Minecraft 1.20.1 Forge 的 CC:Tweaked �
 
 - Minecraft 1.20.1（Mojang Studios / Microsoft）
 - Minecraft Forge 47.4.10
-- CC:Tweaked 1.120.0、1.120.2
+- CC:Tweaked（Forge 1.20.1，1.105.0 起）
 - Java 17 兼容运行时（构建使用 JDK 17 或更高版本）
 
 上述名称和项目归其各自权利人所有。CC Names 与 Mojang、Microsoft、Forge、CC:Tweaked 没有隶属、赞助或背书关系，也未获得其官方认可。
@@ -36,7 +36,7 @@ dev/ 中的脚本会在本地对已安装的 Minecraft、Forge、CC:Tweaked JAR 
 
 ## 原始文件
 - CC-Names-1.0.0-source.zip、CC-Names-1.0.1-source.zip、CC-Names-1.0.2-source.zip、CC-Names-1.0.3-source.zip、CC-Names-1.1.0-source.zip、CC-Names-1.1.1-source.zip，以及六个对应版本的 JAR，是原始发布文件，未作改动。
-- 当前根目录 README.md、NOTICE.md、CHANGELOG.md、DEVELOPMENT.md、docs/PROTOCOL.md、dev/README.md 和 SHA256SUMS.txt 是为本仓库整理的说明与归档文件。1.0.0 至 1.1.0 的源码历史保存在对应标签中；当前根目录源码为 1.1.1。
+- 当前根目录 README.md、NOTICE.md、CHANGELOG.md、DEVELOPMENT.md、docs/PROTOCOL.md、dev/README.md 和 SHA256SUMS.txt 是为本仓库整理的说明与归档文件。1.0.0 至 1.1.1 的源码历史保存在对应标签中；当前根目录源码为 1.2.0。
 - docs/screenshots 中的游戏内截图由仓库所有者提供，用于 README 展示，版本标注见 README。
 - dev/ 下的脚本来自原 CC-Names/dev 目录（1.1.1 时为 21 个自写脚本），当前分支已整理脚本的目录配置和输出位置；历史源码 ZIP 保持原样。
 - 归档过程新增的文档、脚本和截图采用与原项目一致的 MIT License；第三方组件和第三方 JAR 生成的参考文件不受本仓库 MIT 许可覆盖。

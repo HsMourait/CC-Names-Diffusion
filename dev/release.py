@@ -48,12 +48,12 @@ def verify_candidate(path, compare):
         mod = meta['mods'][0]
         check(mod['modId'] == 'ccnames' and mod['version'] == VERSION, 'Wrong mod ID/version')
         deps = {d['modId']: d['versionRange'] for d in meta['dependencies']['ccnames']}
-        check(deps == {'computercraft': '[1.120.0],[1.120.2]', 'minecraft': '[1.20.1]',
+        check(deps == {'computercraft': '[1.105.0,)', 'minecraft': '[1.20.1]',
                        'forge': '[47.4.10,48)'}, 'Unexpected dependencies')
         zh, en = [json.loads(jar.read(f'assets/ccnames/lang/{lang}.json')) for lang in ('zh_cn', 'en_us')]
         keys = {'ccnames.through', 'ccnames.visible', 'ccnames.focus', 'ccnames.off', 'ccnames.history'}
         check(zh.keys() == en.keys() and keys <= zh.keys(), 'Language keys missing or inconsistent')
-        for cls in ('CCNames', 'ClientLabels$Setup', 'ClientLabels$Strokes', 'Outline', 'Outline$Stroke',
+        for cls in ('CCNames', 'ModemState', 'ClientLabels$Setup', 'ClientLabels$Strokes', 'Outline', 'Outline$Stroke',
                     'NameMemory', 'ClientMemory'):
             check(f'ccnames/{cls}.class' in jar.namelist(), f'Missing {cls}')
         labels = jar.read('ccnames/ClientLabels.class')
@@ -64,7 +64,7 @@ def verify_candidate(path, compare):
                 data = jar.read(name)
                 check(name.startswith('ccnames/') and 'Checks' not in name, f'Unexpected class {name}')
                 check(int.from_bytes(data[6:8], 'big') == 61, f'Not Java 17: {name}')
-                if name.startswith('ccnames/CCNames'):
+                if name.startswith(('ccnames/CCNames', 'ccnames/ModemState')):
                     check(b'net/minecraft/client/' not in data, f'Client dependency in {name}')
         print('PASS: CRC, metadata, locales, client hooks, Java 17, common isolation')
         if compare:

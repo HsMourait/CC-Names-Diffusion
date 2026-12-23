@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="MIT"
 [[mods]]
 modId="ccnames"
-version="1.1.1"
+version="1.2.0"
 displayName="CC Names | CC 编号牌"
 displayTest="IGNORE_ALL_VERSION"
 description='''Nearby CC computers, turtles and wired peripherals. Optional server-side name sync.'''
@@ -22,6 +22,6 @@ side="BOTH"
 [[dependencies.ccnames]]
 modId="computercraft"
 mandatory=true
-versionRange="[1.120.0],[1.120.2]"
+versionRange="[1.105.0,)"
 ordering="AFTER"
 side="BOTH"

@@ -57,7 +57,7 @@ final class ClientMemory {
             BlockPos target=p.m_121945_(face);
             if (!level.m_46749_(target)) return null;
             if (level.m_46859_(target)) return ABSENT;
-            return new NameMemory.State(new NameMemory.Site(p,face,block(target)),modem.isPeripheralOn());
+            return new NameMemory.State(new NameMemory.Site(p,face,block(target)),ModemState.connected(modem));
         }
         if (state.m_60734_() instanceof WiredModemFullBlock) {
             // The names in CC's message are sorted alphabetically, not in direction order.

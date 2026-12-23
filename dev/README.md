@@ -1,6 +1,6 @@
 # 开发脚本（dev）
 
-这里保存 CC Names 开发期间使用的自写脚本，用于查看 Forge/CC 的 API、反汇编相关字节码、核对 CC 两个版本的差异、检查显示/聊天/内存实现，以及验证发布文件。它们属于开发记录，不是运行模组所需。脚本可能依赖本机的 PCL 版本目录、两份 CC:Tweaked JAR（1.120.0 与 1.120.2）、Forge SRG 库和 javap；在其他机器上运行前请设置环境变量。脚本与本文档同样由 AI 生成，按 MIT License 发布。
+这里保存 CC Names 开发期间使用的自写脚本，用于查看 Forge/CC 的 API、反汇编相关字节码、核对 CC 不同版本的差异、检查显示/聊天/内存实现，以及验证发布文件。它们属于开发记录，不是运行模组所需。脚本可能依赖本机的 PCL 版本目录、多份 CC:Tweaked 1.20.1 Forge JAR、Forge SRG 库和 javap；在其他机器上运行前请设置环境变量。脚本与本文档同样由 AI 生成，按 MIT License 发布。
 
 ## 重要：未包含的第三方生成文件
 
@@ -16,7 +16,7 @@
 ## 先决条件
 
 - 在 PowerShell 中运行 `$env:CCNAMES_PROFILE = '你的 HBF 版本目录'`，或在 Git Bash 中运行 `export CCNAMES_PROFILE='你的 HBF 版本目录'`。建议使用绝对路径。
-- 从仓库根目录执行下方示例。Python 工具相对脚本位置写入 dev/，不要求仓库目录叫 CC-Names。使用 javap 查看 CC 类时请保留一个已启用的受支持 CC JAR。版本对比需要两个版本，其中一个可以是 .jar.disabled。
+- 从仓库根目录执行下方示例。Python 工具相对脚本位置写入 dev/，不要求仓库目录叫 CC-Names。使用 javap 查看 CC 类时请保留一个已启用的受支持 CC JAR。版本对比需要至少两个版本，未启用的可以是 .jar.disabled。
 - 第三方参考文件不会自动随仓库提供；build.py 的构建与测试不需要这些文件。
 
 ## 脚本一览
@@ -28,18 +28,18 @@
 | chatAPI.py | 导入 build，检查 Forge 客户端聊天/网络事件与 CC ChatHelpers、CableBlockEntity、WiredModemFullBlockEntity 的字节码；查看连接提示的文本复制与外设名格式。使用临时目录。 |
 | chatroute.py | 导入 build，反汇编 ServerData、ForgeHooksClient、Minecraft、ClientPacketListener 与 ChatListener，检查客户端聊天事件路由方式。 |
 | checksync.py | 导入 build，反汇编 TurtleBrain.writeDescription 中的同步字段，并查看 Forge IndexedMessageCodec 的解码实现。 |
-| compare_cc.py | 在 mods 目录中比较 CC:Tweaked 1.120.0 与 1.120.2 的 mods.toml 与所选类是否字节一致。 |
+| compare_cc.py | 在 mods 目录中比较各个 CC:Tweaked 版本 的 mods.toml 与所选类是否字节一致。 |
 | compat.py | 在 Forge 47.4.10 JAR 中查找引用 IGNORE_ALL_VERSION 的类。 |
 | dump.sh | 批量调用 map.py 与 api.py 重新生成 names.txt 和部分 .api 文件的示例命令。 |
 | env.py | 从 build.py 共享版本目录与 libraries 路径；直接运行时打印已安装模组信息和 HBF 库列表。 |
 | inspect_display.py | 扫描本机 mods 中 Jade/JadeAddons/AdvancedPeripherals 与 CC:Tweaked 的类名，查看显示集成与 CC 外设名 API 的候选。 |
-| localname.py | 比较两个 CC 版本中 WiredModemPeripheral.getNameLocal() 的字节码实现。 |
+| localname.py | 比较各个 CC 版本中 WiredModemPeripheral.getNameLocal() 的字节码实现。 |
 | map.py | 读取 Minecraft 客户端映射与 MCP 配置，按命令行给出的类名打印方法名称映射；dump.sh 将其输出重定向到 names.txt。 |
 | map_outline.sh | 调用 map.py 的示例，查询 BlockBehaviour$BlockStateBase 与 MultiBufferSource$BufferSource 的映射名称。 |
 | method.py | 按类名与正则表达式筛选方法并打印 javap -p -c 输出；用法如 类名:正则。 |
 | method.sh | method.py 的示例调用，用于反汇编若干 Forge/Minecraft 方法。 |
 | outline_api.py | 导入 build，用 javap 查看 GuiGraphics、BlockBehaviour$BlockStateBase、VoxelShape、AABB、VertexConsumer 中轮廓渲染相关方法的签名与字节码。 |
-| power.py | 导入 build，对两个 CC 版本反汇编 ComputerBlock、ComputerState、TurtleBlockEntity、TurtleBrain 等类的供电相关方法。 |
+| power.py | 导入 build，对各个 CC 版本反汇编 ComputerBlock、ComputerState、TurtleBlockEntity、TurtleBrain 等类的供电相关方法。 |
 | probe.py | 不带参数时列出 CC JAR 中相关类；带类简单名时生成 dev/类名.txt 字节码反汇编。 |
 | release.py | `--verify-archives` 只读核对根目录归档；无参数时校验 dist/ 的候选 JAR 并在 dist/ 打包源码；`--compare` 额外逐条对照同版本已发布 JAR。 |
 | render.py | 查看 LevelRenderer、GameRenderer、ForgeHooksClient、NetworkRegistry 中与渲染阶段、位姿栈和网络有关的字节码。 |
