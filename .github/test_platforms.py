@@ -25,7 +25,7 @@ class Distribution(unittest.TestCase):
         self.jar.write_bytes(b"test")
         self.digest = hashlib.sha256(b"test").hexdigest()
         self.target = os.environ["TARGET"]
-        self.data = p.metadata("1.1.1", self.target, "1.101.3", "更新")
+        self.data = p.metadata("1.1.1", self.target, "1.101.3")
         p.MANIFESTS.mkdir()
         (p.MANIFESTS / (self.target + ".json")).write_text(json.dumps(dict(
             tag="v1.1.1-mc1.18.2-forge-cct1.101.3", cc="1.101.3", jar=str(self.jar),
@@ -46,15 +46,20 @@ class Distribution(unittest.TestCase):
         self.assertEqual(mr["version_number"], "1.1.1+1.18.2-1.101.3")
         self.assertEqual(mr["name"], "CC Names: Diffusion 1.1.1+1.18.2-1.101.3 [Forge]")
         self.assertTrue(mr["changelog"].startswith("Initial release on Modrinth."))
-        update = p.metadata("1.1.2", "1.21.1-fabric", "1.122.0", "changes")["modrinth"]
+        update = p.metadata("1.1.2", "1.21.1-fabric", "1.122.0")["modrinth"]
         self.assertEqual(update["name"], "CC Names: Diffusion 1.1.2+1.21.1-fabric-1.122.0 [Fabric]")
         self.assertTrue(update["changelog"].startswith("Updated to version 1.1.2."))
 
     def test_all_targets(self):
         for target in p.ccnd.TARGETS:
             mc, loader = target.split("-")
-            data = p.metadata("1.1.1", target, "1.2.3", "changes")
+            data = p.metadata("1.1.1", target, "1.2.3")
             mr, cf = data["modrinth"], data["curseforge"]
+            self.assertEqual(cf["displayName"], mr["name"])
+            self.assertEqual(cf["changelog"], mr["changelog"].replace("Modrinth", "CurseForge"))
+            self.assertTrue(cf["changelog"].endswith("/Description/CHANGELOG_en.md)."))
+            updated = p.metadata("1.1.2", target, "1.2.3")
+            self.assertEqual(updated["curseforge"]["changelog"], updated["modrinth"]["changelog"])
             self.assertEqual(mr["game_versions"], [mc])
             self.assertEqual(mr["loaders"], [loader])
             self.assertEqual(cf["gameVersionNames"], [mc, p.ccnd.LOADERS[loader]])
@@ -68,7 +73,7 @@ class Distribution(unittest.TestCase):
             self.assertEqual(body.count(boundary.encode()), 3)
             self.assertIn(f'name="{field}"'.encode(), body)
             self.assertIn(b'name="file"; filename="test.jar"', body)
-            self.assertIn("更新".encode(), body)
+            self.assertIn("Initial release on CurseForge.".encode(), body)
 
     def test_preview_and_push_cannot_upload(self):
         for mode, event in [("preview", "workflow_dispatch"), ("publish", "push")]:

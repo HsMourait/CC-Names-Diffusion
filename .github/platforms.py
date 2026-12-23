@@ -12,7 +12,7 @@ from uuid import uuid4
 import ccnd
 
 MR = "J2Jr2Xmb"
-MR_INITIAL = "1.1.1"
+INITIAL_VERSION = "1.1.1"
 MR_REMAINING = ("1.19.2-forge", "1.20.1-fabric", "1.21.1-fabric",
                 "1.21.1-neoforge", "26.1.2-fabric", "26.1.2-neoforge")
 CF = 1897085
@@ -32,7 +32,7 @@ def summary(line):
 
 def selection():
     version, target, platform, mode = (os.environ[k] for k in ("VERSION", "TARGET", "PLATFORM", "MODE"))
-    if target == "remaining-six" and platform == "modrinth" and version == MR_INITIAL:
+    if target == "remaining-six" and platform == "modrinth" and version == INITIAL_VERSION:
         if mode in ("preview", "check", "publish"):
             return version, list(MR_REMAINING), [platform], mode
     if (not re.fullmatch(ccnd.VERSION, version) or target not in (*ccnd.TARGETS, "all")
@@ -60,28 +60,30 @@ def download(tag):
     return jar
 
 
-def metadata(version, target, cc, changes):
+def platform_notes(version, site):
+    intro = (f"Initial release on {site}." if version == INITIAL_VERSION
+             else f"Updated to version {version}.")
+    return (intro + "\n\nFor full details, see the [changelog on GitHub]"
+            "(https://github.com/HsMourait/CC-Names-Diffusion/blob/Description/CHANGELOG_en.md).")
+
+
+def metadata(version, target, cc):
     mc, loader = target.split("-")
-    name = f"CC Names: Diffusion {version} · {mc} {ccnd.LOADERS[loader]}"
     suffix = "-fabric" if loader == "fabric" else ""
     number = f"{version}+{mc}{suffix}-{cc}"
-    intro = "Initial release on Modrinth." if version == MR_INITIAL else f"Updated to version {version}."
-    mr_notes = (intro + "\n\nFor full details, see the [changelog on GitHub]"
-                "(https://github.com/HsMourait/CC-Names-Diffusion/blob/Description/CHANGELOG_en.md).")
-    requirement = f"CC:Tweaked {cc}" + ("+ · Fabric API" if loader == "fabric" else "")
-    notes = f"**{requirement}**\n\n{changes}"
+    name = f"CC Names: Diffusion {number} [{ccnd.LOADERS[loader]}]"
     deps = [(CCT, "cc-tweaked", "282001")]
     if loader == "fabric":
         deps.append(("P7dR8mSH", "fabric-api", "306612"))
     return {
         "modrinth": dict(
-            project_id=MR, name=f"CC Names: Diffusion {number} [{ccnd.LOADERS[loader]}]",
-            version_number=number, changelog=mr_notes, version_type="release", featured=False,
+            project_id=MR, name=name,
+            version_number=number, changelog=platform_notes(version, "Modrinth"), version_type="release", featured=False,
             environment="client_only_server_optional", game_versions=[mc], loaders=[loader],
             file_parts=["file"], primary_file="file",
             dependencies=[dict(project_id=mid, dependency_type="required") for mid, _, _ in deps]),
         "curseforge": dict(
-            displayName=name, changelog=notes, changelogType="markdown", releaseType="release",
+            displayName=name, changelog=platform_notes(version, "CurseForge"), changelogType="markdown", releaseType="release",
             gameVersionNames=[mc, ccnd.LOADERS[loader]],
             relations=dict(projects=[dict(slug=slug, projectID=cid, type="requiredDependency")
                                      for _, slug, cid in deps])),
@@ -90,7 +92,7 @@ def metadata(version, target, cc, changes):
 
 def prepare():
     version, targets, sites, mode = selection()
-    changes = ccnd.notes(version)
+    ccnd.notes(version)  # Validate both changelog sections before linking to GitHub.
     bundle = Path("bundle")
     if bundle.exists():
         if mode != "preview":
@@ -115,7 +117,7 @@ def prepare():
         suffix = "-fabric" if loader == "fabric" else ""
         ccnd.validate(jar, dict(branch="mc/" + target, mod=f"{version}+{mc}{suffix}-{cc}", cc=cc))
         digest = hashlib.sha256(jar.read_bytes()).hexdigest()
-        data = metadata(version, target, cc, changes)
+        data = metadata(version, target, cc)
         manifest = dict(tag=tag, cc=cc, jar=str(jar), sha256=digest,
                         platforms={site: data[site] for site in sites})
         if "curseforge" in sites:
@@ -124,8 +126,7 @@ def prepare():
         (MANIFESTS / f"{target}.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                                                   encoding="utf-8")
         summary(f"- {tag} · SHA-256 {digest}")
-        if "modrinth" in sites:
-            summary(f"  - `{data['modrinth']['name']}`")
+        summary(f"  - `{data['curseforge']['displayName']}`")
 
 
 def multipart(field, metadata, jar):

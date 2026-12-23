@@ -25,9 +25,9 @@
 2. `check` 额外读取 Modrinth 项目、已有版本和依赖，核对 CurseForge 支持的游戏版本与加载器名称。此操作不会上传文件，也无法确认实际写入权限或 CurseForge 项目审核状态。
 3. `publish` 重新执行检查。所选平台的检查全部通过后，逐个上传 GitHub 原始 JAR。运行摘要会记录平台返回的 ID，公开时间取决于平台审核。
 
-Modrinth 使用 JAR 内的版本号，副标题为 `CC Names: Diffusion 版本号 [加载器]`。首次发布的 `1.1.1` 使用「Initial release on Modrinth.」，后续版本使用「Updated to version 版本号.」，下方均附 GitHub 英文更新日志链接。仅补发 `1.1.1` 时可选 `modrinth` 和 `remaining-six` 跳过已手动上传的 1.18.2 Forge。
+Modrinth 的副标题与 CurseForge 的显示名称共用 JAR 内的版本号，格式为 `CC Names: Diffusion 版本号 [加载器]`。首次发布的 `1.1.1` 分别使用「Initial release on Modrinth.」和「Initial release on CurseForge.」，后续版本使用「Updated to version 版本号.」，下方均附 GitHub 英文更新日志链接。仅补发 `1.1.1` 时可选 `modrinth` 和 `remaining-six` 跳过已手动上传的 1.18.2 Forge。
 
-CurseForge 使用对应版本双语日志。Forge 和 NeoForge 要求指定版本的 CC:Tweaked，Modrinth 会绑定具体依赖版本。Fabric 需要 CC:Tweaked 和 Fabric API。CurseForge 使用项目级依赖，具体版本要求见更新说明。
+Forge 和 NeoForge 要求指定版本的 CC:Tweaked，Modrinth 会绑定具体依赖版本。Fabric 需要 CC:Tweaked 和 Fabric API。CurseForge 使用项目级依赖，具体版本要求见[支持版本](../Description_zh.md#支持版本)。
 
 ### 随新版本同步发布
 
