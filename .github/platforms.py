@@ -174,15 +174,14 @@ def check_modrinth(items):
 
 def check_curseforge(items):
     versions = api("curseforge", "/api/game/versions")
-    for item in items:
-        data = item["platforms"]["curseforge"]
-        data["gameVersions"] = []
-        for name in data.pop("gameVersionNames"):
-            ids = [v["id"] for v in versions if v["name"] == name]
-            if len(ids) != 1:
-                raise ValueError(f"CurseForge: no unique version ID for {name}")
-            data["gameVersions"].append(ids[0])
-    summary("CurseForge · Minecraft and loader IDs checked")
+    # Different version types can share a name. Let the upload API resolve
+    # gameVersionNames in the project's context instead of guessing numeric IDs.
+    names = {v["name"] for v in versions}
+    required = {name for item in items for name in item["platforms"]["curseforge"]["gameVersionNames"]}
+    missing = sorted(required - names)
+    if missing:
+        raise ValueError("CurseForge: missing version names: " + ", ".join(missing))
+    summary("CurseForge · checked " + ", ".join(sorted(required)))
 
 
 def distribute():

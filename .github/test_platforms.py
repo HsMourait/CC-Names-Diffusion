@@ -33,7 +33,7 @@ class Distribution(unittest.TestCase):
         self.responses = [
             dict(id=p.MR, slug="cc-names-diffusion"), [],
             [dict(id="match", version_number="1.18.2-1.101.3", game_versions=["1.18.2"], loaders=["forge"])],
-            [dict(id=1, name="1.18.2"), dict(id=2, name="Forge")],
+            [dict(id=1, name="1.18.2"), dict(id=2, name="Forge"), dict(id=3, name="1.18.2")],
         ]
 
     def test_all_targets(self):
@@ -84,7 +84,8 @@ class Distribution(unittest.TestCase):
         self.assertEqual(mr[1], "/v2/version")
         self.assertEqual(mr[2]["dependencies"][0]["version_id"], "match")
         self.assertEqual(cf[1], "/api/projects/1897085/upload-file")
-        self.assertEqual(cf[2]["gameVersions"], [1, 2])
+        self.assertEqual(cf[2]["gameVersionNames"], ["1.18.2", "Forge"])
+        self.assertNotIn("gameVersions", cf[2])
         self.assertEqual(mr[3], cf[3])
 
     def test_existing_modrinth_version(self):

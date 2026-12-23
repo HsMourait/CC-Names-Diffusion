@@ -22,7 +22,7 @@
 打开 [CCND Modrinth & CurseForge](https://github.com/HsMourait/CC-Names-Diffusion/actions/workflows/platforms.yml)，点击 **Run workflow**，保持分支为 `Description`。例如将 `1.1.1` 的七个目标发往两站，填写 `version` 为 `1.1.1`，选择 `target` 为 `all`、`platform` 为 `both`。也可以仅选一个目标或一个平台。
 
 1. `preview` 只下载 GitHub 正式版附件，核验 SHA-256 和 JAR 内容，生成可下载的 `platform-preview`。预演不需要平台令牌。
-2. `check` 额外读取 Modrinth 项目、已有版本和依赖，查询 CurseForge 的游戏版本与加载器编号。此操作不会上传文件，也无法确认实际写入权限或 CurseForge 项目审核状态。
+2. `check` 额外读取 Modrinth 项目、已有版本和依赖，核对 CurseForge 支持的游戏版本与加载器名称。此操作不会上传文件，也无法确认实际写入权限或 CurseForge 项目审核状态。
 3. `publish` 重新执行检查。所选平台的检查全部通过后，逐个上传 GitHub 原始 JAR。运行摘要会记录平台返回的 ID，公开时间取决于平台审核。
 
 两站使用 `Description` 当前提交中的对应版本双语日志。Forge 和 NeoForge 要求指定版本的 CC:Tweaked，Modrinth 会绑定具体依赖版本。Fabric 需要 CC:Tweaked 和 Fabric API。CurseForge 使用项目级依赖，具体版本要求见更新说明。
