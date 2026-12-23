@@ -1,8 +1,14 @@
 # CC Names: Diffusion 发布操作
 
-工作流在 `Description` 和七个 `mc/*` 分支运行，不需要修改 `main` 或更换默认分支。各移植分支收到推送时自动执行 Gradle `build selfTest`，成功后保存 JAR 七天。普通提交不会发布版本。
+默认分支 `Description` 负责发布。七个 `mc/*` 分支收到推送时自动执行 Gradle `build selfTest`，成功后保存 JAR 七天。普通提交不会发布版本。
 
-## 手动预演
+## 在 GitHub 上手动运行
+
+1. 打开 [CCND GitHub Release](https://github.com/HsMourait/CC-Names-Diffusion/actions/workflows/release.yml)，点击 **Run workflow**。分支保持为 `Description`。
+2. 输入模组版本号，如 `1.1.1`，不加 v。选择 `all` 或下表中的单个目标。
+3. 选择默认的 `preview` 并运行。检查 `release-bundle` 后，如需正式发布新版本，使用相同版本号和目标重新运行，选择 `publish`。已发布的版本仅可预演。
+
+## 通过 Git 提交预演（可选）
 
 在本地 `Description` 工作树中确认当前分支为 `Description`，没有暂存的其他更改，然后执行以下命令。
 

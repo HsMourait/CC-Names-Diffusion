@@ -24,7 +24,14 @@ def git(*args):
 
 
 def request():
-    message = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))["head_commit"]["message"]
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    if os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch":
+        data = event["inputs"]
+        mode, version, target = (data[key] for key in ("mode", "version", "target"))
+        if mode not in ("preview", "publish") or target not in (*TARGETS, "all") or not re.fullmatch(VERSION, version):
+            raise ValueError("Invalid release inputs")
+        return mode, version, target
+    message = event["head_commit"]["message"]
     match = re.fullmatch(rf"ccnd (preview|publish) ({VERSION}) ([a-z0-9.-]+)", message.strip())
     if not match or match[3] not in (*TARGETS, "all"):
         raise ValueError("Expected: ccnd preview|publish VERSION all|PLATFORM")

@@ -1,16 +1,42 @@
 name: CCND GitHub Release
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '模组版本号（与移植分支和双语日志一致，例如 1.1.1）'
+        required: true
+        type: string
+      target:
+        description: '发布目标'
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - 1.18.2-forge
+          - 1.19.2-forge
+          - 1.20.1-fabric
+          - 1.21.1-fabric
+          - 1.21.1-neoforge
+          - 26.1.2-fabric
+          - 26.1.2-neoforge
+      mode:
+        description: '操作（preview 仅预演，publish 正式发布）'
+        required: true
+        type: choice
+        default: preview
+        options: [preview, publish]
   push:
     branches: [Description]
 permissions:
   contents: read
 concurrency:
-  group: ccnd-release-${{ startsWith(github.event.head_commit.message, 'ccnd ') && 'manual' || github.sha }}
+  group: ccnd-release-${{ (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'ccnd ')) && 'manual' || github.sha }}
   cancel-in-progress: false
 
 jobs:
   plan:
-    if: github.repository == 'HsMourait/CC-Names-Diffusion' && startsWith(github.event.head_commit.message, 'ccnd ')
+    if: github.ref == 'refs/heads/Description' && github.repository == 'HsMourait/CC-Names-Diffusion' && (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'ccnd '))
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
