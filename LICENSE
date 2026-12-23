@@ -1,0 +1,67 @@
+CC Names: Diffusion
+===================
+
+许可范围 / Scope
+----------------
+
+原作 CC Names 及本项目沿用的原作内容继续适用 MIT 许可证。分发包含原作副本或实质性部分的移植版时，须保留下方原作的版权声明与许可声明。
+
+HsMourait 将其在 CC Names: Diffusion 中有权授权的全部原创贡献，包括代码、文档和素材，依照 The Unlicense 贡献至公有领域。此声明仅涉及 HsMourait 自己享有的权利。
+
+同一文件中如同时包含原作内容和新增贡献，各部分分别适用相应条款。第三方代码、依赖和素材（包括截图中的游戏内容）仍受各自的许可和权利声明约束。
+
+The MIT License continues to apply to material from the original CC Names
+project. When distributing a port that includes a copy or substantial
+portions of that software, retain the upstream copyright and permission
+notices below.
+
+HsMourait dedicates all original contributions to CC Names: Diffusion
+that HsMourait has the right to license, including code, documentation
+and assets, to the public domain under The Unlicense. This dedication
+extends only to rights held by HsMourait.
+
+Where a file combines upstream material and original contributions, the
+respective terms apply to each portion. Third-party code, dependencies
+and assets, including game content shown in screenshots, remain subject
+to their own licenses and notices.
+
+
+1. CC Names — MIT
+-----------------
+https://github.com/xiaofuwill/CC-Names/blob/09c353d68f079ad67254a42c3486030bd7994ccd/LICENSE
+
+MIT License
+
+Copyright (c) 2026 CC Names contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Original contributions by HsMourait — The Unlicense
+------------------------------------------------------
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or distribute this software, either in source code form or as a compiled binary, for any purpose, commercial or non-commercial, and by any means.
+
+In jurisdictions that recognize copyright laws, the author or authors of this software dedicate any and all copyright interest in the software to the public domain. We make this dedication for the benefit of the public at large and to the detriment of our heirs and successors. We intend this dedication to be an overt act of relinquishment in perpetuity of all present and future rights to this software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>

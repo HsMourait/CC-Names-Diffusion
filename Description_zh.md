@@ -65,4 +65,4 @@ Forge 和 NeoForge 版要求 CC:Tweaked 版本与表中完全一致。Fabric 版
 
 **CC Names: Diffusion** 是原项目 **[CC Names](https://github.com/xiaofuwill/CC-Names)** 的移植版本。
 
-开始移植前已取得原作者的同意。本项目遵循 **MIT License** 开源，保留原许可证与版权声明。
+开始移植前已取得原作者的同意。沿用的原作内容保留 **MIT 许可证**及原版权声明。HsMourait 有权授权的原创代码、文档和素材适用 **The Unlicense**。详见[许可范围与完整条款](https://github.com/HsMourait/CC-Names-Diffusion/blob/Description/LICENSE)。

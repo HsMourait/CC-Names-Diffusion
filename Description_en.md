@@ -63,6 +63,6 @@ For **Minecraft 1.20.1 Forge**, download the original [CC Names](https://github.
 
 ## Credits & License
 
-**CC Names: Diffusion** is a port of the original project **[CC Names](https://github.com/xiaofuwill/CC-Names)**. 
+**CC Names: Diffusion** is a port of the original project **[CC Names](https://github.com/xiaofuwill/CC-Names)**.
 
-Permission from the original author was obtained before starting the port. This project is open-sourced under the **MIT License**, retaining the original license and copyright notice.
+The original author granted permission for the port. Material from CC Names retains its **MIT License** and copyright notice. **The Unlicense** applies to HsMourait’s original code, documentation and assets to the extent HsMourait holds the rights. See [LICENSE](https://github.com/HsMourait/CC-Names-Diffusion/blob/Description/LICENSE) for the full terms.

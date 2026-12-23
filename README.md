@@ -2,9 +2,11 @@
 
 # CC Names: Diffusion
 
+**简体中文** · [English](README_en.md)
+
 在 Minecraft 中直接查看附近 CC:Tweaked 电脑与海龟的编号、供电状态，以及接入有线网络的外设名称。将准星对准设备或相连的调制解调器，即可查看详情。
 
-[下载模组](https://github.com/HsMourait/CC-Names-Diffusion/releases) · [中文说明](Description_zh.md) · [English](Description_en.md) · [更新日志](CHANGELOG_zh.md) · [Changelog](CHANGELOG_en.md)
+[下载模组](https://github.com/HsMourait/CC-Names-Diffusion/releases) · [中文说明](Description_zh.md) · [English guide](Description_en.md) · [更新日志](CHANGELOG_zh.md) · [Changelog](CHANGELOG_en.md)
 
 ![游戏内的设备标签与轮廓](Sundries/Base%20Display%201.png)
 
@@ -37,4 +39,9 @@
 
 ## 来源与许可
 
-CC Names: Diffusion 经原作者同意，基于 [CC Names](https://github.com/xiaofuwill/CC-Names) 移植。各移植分支保留原项目的 [MIT 许可证与版权声明](https://github.com/HsMourait/CC-Names-Diffusion/blob/mc/1.18.2-forge/LICENSE)。
+CC Names: Diffusion 经原作者同意，基于 [CC Names](https://github.com/xiaofuwill/CC-Names) 移植。
+
+* **MIT 许可证**适用于沿用的原作内容。分发原作副本或实质性部分时，须保留原作的版权声明与许可声明。
+* **The Unlicense** 适用于 HsMourait 有权授权的全部原创贡献，包括代码、文档和素材。
+
+完整条款与适用范围见 [LICENSE](LICENSE)。
