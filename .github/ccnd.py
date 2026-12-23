@@ -119,7 +119,11 @@ def verify(rows):
     body = notes(request()[1])
     for row in rows:
         target = row["branch"][3:]
-        jar, = (Path("jars") / ("ccnd-" + target)).glob("*.jar")
+        # download-artifact v8 flattens the destination for a single match.
+        source = Path("jars") / ("ccnd-" + target)
+        if len(rows) == 1 and not source.is_dir():
+            source = Path("jars")
+        jar, = source.glob("*.jar")
         validate(jar, row)
         directory = Path("bundle") / row["tag"]
         directory.mkdir(parents=True)

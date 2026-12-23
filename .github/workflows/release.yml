@@ -44,7 +44,12 @@ jobs:
         with:
           pattern: ccnd-*
           path: jars
-      - run: python3 .github/ccnd.py verify
+      - run: |
+          python3 .github/ccnd.py verify 2>verify.log || {
+            tail -1 verify.log | sed 's/^/::error title=Release verification::/'
+            cat verify.log
+            exit 1
+          }
         env:
           MATRIX: ${{ needs.plan.outputs.matrix }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
