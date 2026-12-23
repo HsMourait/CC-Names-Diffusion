@@ -8,6 +8,33 @@
 2. 输入模组版本号，如 `1.1.1`，不加 v。选择 `all` 或下表中的单个目标。
 3. 选择默认的 `preview` 并运行。检查 `release-bundle` 后，如需正式发布新版本，使用相同版本号和目标重新运行，选择 `publish`。已发布的版本仅可预演。
 
+## Modrinth 与 CurseForge
+
+| 平台 | 项目 ID | [仓库 Actions Secrets](https://github.com/HsMourait/CC-Names-Diffusion/settings/secrets/actions) | 令牌来源 |
+| --- | --- | --- | --- |
+| Modrinth | [`J2Jr2Xmb`](https://modrinth.com/mod/cc-names-diffusion) | `MODRINTH_TOKEN` | [个人访问令牌](https://modrinth.com/settings/account)，允许读取项目、读取版本及创建版本（`PROJECT_READ`、`VERSION_READ`、`VERSION_CREATE`） |
+| CurseForge | `1897085` | `CURSEFORGE_TOKEN` | [作者后台](https://authors.curseforge.com/) 的 [Upload API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api) 令牌 |
+
+在 **New repository secret** 中分别保存令牌。只发布到一站时，仅需该站的令牌。请勿把令牌写入仓库、运行参数或提交消息。
+
+### 补发 GitHub 已有版本
+
+打开 [CCND Modrinth & CurseForge](https://github.com/HsMourait/CC-Names-Diffusion/actions/workflows/platforms.yml)，点击 **Run workflow**，保持分支为 `Description`。例如将 `1.1.1` 的七个目标发往两站，填写 `version` 为 `1.1.1`，选择 `target` 为 `all`、`platform` 为 `both`。也可以仅选一个目标或一个平台。
+
+1. `preview` 只下载 GitHub 正式版附件，核验 SHA-256 和 JAR 内容，生成可下载的 `platform-preview`。预演不需要平台令牌。
+2. `check` 额外读取 Modrinth 项目、已有版本和依赖，查询 CurseForge 的游戏版本与加载器编号。此操作不会上传文件，也无法确认实际写入权限或 CurseForge 项目审核状态。
+3. `publish` 重新执行检查。所选平台的检查全部通过后，逐个上传 GitHub 原始 JAR。运行摘要会记录平台返回的 ID，公开时间取决于平台审核。
+
+两站使用 `Description` 当前提交中的对应版本双语日志。Forge 和 NeoForge 要求指定版本的 CC:Tweaked，Modrinth 会绑定具体依赖版本。Fabric 需要 CC:Tweaked 和 Fabric API。CurseForge 使用项目级依赖，具体版本要求见更新说明。
+
+### 随新版本同步发布
+
+在 **CCND GitHub Release** 的 `platform` 中选择 `modrinth`、`curseforge` 或 `both`。默认的 `github` 和原有的提交消息命令仅操作 GitHub。同步预演使用当次构建产物。正式发布在 GitHub Release 成功后下载并核验已发布的附件，再提交到所选平台。
+
+平台上传失败不会撤回 GitHub Release 或已经提交的文件。请先核对运行摘要和平台后台，尤其注意审核中的文件。Modrinth 跳过内容相同的文件，同版本号内容不同时停止。CurseForge 上传接口不能列出已有文件，遇到超时或部分失败时，请仅补发确认缺失的平台和目标，避免整批重跑。
+
+修改平台工作流、脚本或测试时，推送至 `Description` 会自动用 `1.1.1` 的七个历史附件执行预演，仅读取 GitHub。
+
 ## 通过 Git 提交预演（可选）
 
 在本地 `Description` 工作树中确认当前分支为 `Description`，没有暂存的其他更改，然后执行以下命令。

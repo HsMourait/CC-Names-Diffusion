@@ -20,6 +20,12 @@ on:
           - 1.21.1-neoforge
           - 26.1.2-fabric
           - 26.1.2-neoforge
+      platform:
+        description: 'GitHub 发布后同步的平台（github 仅 GitHub，both 同步两站）'
+        required: true
+        type: choice
+        default: github
+        options: [github, modrinth, curseforge, both]
       mode:
         description: '操作（preview 仅预演，publish 正式发布）'
         required: true
@@ -104,3 +110,20 @@ jobs:
         env:
           MATRIX: ${{ needs.plan.outputs.matrix }}
           GH_TOKEN: ${{ github.token }}
+
+  platforms:
+    needs: [verify, publish]
+    if: >-
+      !cancelled() && github.event_name == 'workflow_dispatch' && inputs.platform != 'github' &&
+      needs.verify.result == 'success' &&
+      (inputs.mode == 'preview' || needs.publish.result == 'success')
+    uses: ./.github/workflows/platforms.yml
+    with:
+      version: ${{ inputs.version }}
+      target: ${{ inputs.target }}
+      platform: ${{ inputs.platform }}
+      mode: ${{ inputs.mode }}
+      preview_bundle: ${{ inputs.mode == 'preview' }}
+    secrets:
+      MODRINTH_TOKEN: ${{ inputs.mode == 'publish' && (inputs.platform == 'modrinth' || inputs.platform == 'both') && secrets.MODRINTH_TOKEN || '' }}
+      CURSEFORGE_TOKEN: ${{ inputs.mode == 'publish' && (inputs.platform == 'curseforge' || inputs.platform == 'both') && secrets.CURSEFORGE_TOKEN || '' }}

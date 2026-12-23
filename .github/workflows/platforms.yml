@@ -1,0 +1,109 @@
+name: CCND Modrinth & CurseForge
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'GitHub 已发布的模组版本号（如 1.1.1）'
+        type: string
+        required: true
+      target:
+        description: 'Minecraft 版本与加载器'
+        type: choice
+        default: all
+        required: true
+        options:
+          - all
+          - 1.18.2-forge
+          - 1.19.2-forge
+          - 1.20.1-fabric
+          - 1.21.1-fabric
+          - 1.21.1-neoforge
+          - 26.1.2-fabric
+          - 26.1.2-neoforge
+      platform:
+        description: '发布平台（both 为两站）'
+        type: choice
+        required: true
+        default: both
+        options: [both, modrinth, curseforge]
+      mode:
+        description: '操作（preview 预演，check 联网检查，publish 正式上传）'
+        type: choice
+        required: true
+        default: preview
+        options: [preview, check, publish]
+  workflow_call:
+    inputs:
+      preview_bundle:
+        type: boolean
+        default: false
+      version:
+        type: string
+        required: true
+      target:
+        type: string
+        required: true
+      platform:
+        type: string
+        required: true
+      mode:
+        type: string
+        required: true
+    secrets:
+      MODRINTH_TOKEN:
+        required: false
+      CURSEFORGE_TOKEN:
+        required: false
+  push:
+    branches: [Description]
+    paths:
+      - .github/workflows/platforms.yml
+      - .github/platforms.py
+      - .github/test_platforms.py
+
+permissions:
+  contents: read
+
+jobs:
+  distribute:
+    if: github.ref == 'refs/heads/Description' && github.repository == 'HsMourait/CC-Names-Diffusion'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: ccnd-platforms-${{ inputs.mode == 'publish' && 'publish' || github.run_id }}
+      cancel-in-progress: false
+    env:
+      # Pushes exercise the seven original 1.1.1 assets without platform credentials.
+      VERSION: ${{ github.event_name == 'push' && '1.1.1' || inputs.version }}
+      TARGET: ${{ github.event_name == 'push' && 'all' || inputs.target }}
+      PLATFORM: ${{ github.event_name == 'push' && 'both' || inputs.platform }}
+      MODE: ${{ github.event_name == 'push' && 'preview' || inputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test publishing rules
+        run: python3 .github/test_platforms.py
+      - name: Download verified build for new release preview
+        if: inputs.preview_bundle && inputs.mode == 'preview'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release-bundle
+          path: bundle
+      - name: Check JARs and prepare platform metadata
+        run: python3 .github/platforms.py prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: platform-preview
+          path: manifests/
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+      - name: Check selected platforms and upload only in publish mode
+        if: github.event_name == 'workflow_dispatch' && (inputs.mode == 'check' || inputs.mode == 'publish')
+        run: python3 .github/platforms.py distribute
+        env:
+          MODRINTH_TOKEN: ${{ (inputs.platform == 'both' || inputs.platform == 'modrinth') && secrets.MODRINTH_TOKEN || '' }}
+          CURSEFORGE_TOKEN: ${{ (inputs.platform == 'both' || inputs.platform == 'curseforge') && secrets.CURSEFORGE_TOKEN || '' }}
