@@ -43,6 +43,8 @@ jobs:
       - name: Build and run CCND checks
         shell: bash
         run: |
+          # LegacyForge selfTest needs the full ModDevGradle recompilation pipeline.
+          case "$TARGET" in mc/*-forge) export CI=false ;; esac
           if ! bash ./gradlew --no-daemon --console=plain --max-workers=3 -Dorg.gradle.jvmargs=-Xmx3g build selfTest 2>&1 | tee "$RUNNER_TEMP/build.log"; then
             {
               echo '### Gradle failure'
