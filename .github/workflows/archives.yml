@@ -19,5 +19,7 @@ jobs:
         run: |
           python3 -m compileall -q build.py dev
           for script in dev/*.sh; do bash -n "$script"; done
+      - name: Test download catalog offline
+        run: python3 -m unittest discover -s .github/scripts
       - name: Verify release pairs, SHA-256, CRC and metadata
         run: python3 dev/release.py --verify-archives

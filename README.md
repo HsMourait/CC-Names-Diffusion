@@ -2,14 +2,45 @@
 
 靠近电脑和海龟，就能在方块旁看到编号。单机或服务端也安装编号牌时，接入有线调制解调器的箱子还会显示实时外设名，无需逐个右键。准星对准目标，可查看写 Lua 时用的完整名称，例如 `minecraft:chest_7`。
 
-**[下载 v1.2.0 JAR](https://github.com/xiaofuwill/CC-Names/releases/download/v1.2.0/CC-Names-1.20.1-Forge-1.2.0.jar)** · [所有版本与源码](https://github.com/xiaofuwill/CC-Names/releases) · [使用指南](docs/USAGE.md) · [更新日志](CHANGELOG.md) · [校验值](SHA256SUMS.txt)
+## 全版本下载中心
 
-| Minecraft | 加载器 | CC:Tweaked | Java | 分支 |
-| --- | --- | --- | --- | --- |
-| **1.20.1** | Forge ≥ 47.4.10 且 < 48 | **1.105.0 起，含全部 43 个已发布正式版** | 17 | 当前分支 `main` |
-| 1.18.2 | Forge 40.3.0 | 1.101.3 | 17 | [CC Names: Diffusion](https://github.com/xiaofuwill/CC-Names/tree/mc/1.18.2-forge) |
+先选 **Minecraft 版本**，再选 **加载器**。点击版本号直接下载 JAR，**只装一份**。移植版由 [HsMourait](https://github.com/HsMourait) 在 [CC Names: Diffusion（CC 编号牌：扩散）](https://github.com/HsMourait/CC-Names-Diffusion) 独立构建和发布。
 
-上方下载仅适用于 **1.20.1 Forge**，不适用于 Fabric 或 1.18.2。**所有 CC 版本共用同一个编号牌 JAR**，不需要降级或同时安装多份 CC。已用 1.105.0 至 1.122.0 的全部官方正式版及一个开发快照做隔离编译与自动化测试，并非逐版进游戏实测。后续版本不设上限，但需另行验证。[测试清单与复现](DEVELOPMENT.md#compatibility)
+<!-- catalog:start -->
+| Minecraft | Forge | Fabric | NeoForge |
+| --- | --- | --- | --- |
+| 1.18.2 | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc1.18.2-forge-cct1.101.3/cc-names-diffusion-1.1.1%2B1.18.2-1.101.3.jar) | — | — |
+| 1.19.2 | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc1.19.2-forge-cct1.101.4/cc-names-diffusion-1.1.1%2B1.19.2-1.101.4.jar) | — | — |
+| 1.20.1 | [原版 v1.2.0](https://github.com/xiaofuwill/CC-Names/releases/download/v1.2.0/CC-Names-1.20.1-Forge-1.2.0.jar) | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc1.20.1-fabric-cct1.122.0/ccnames-1.1.1%2B1.20.1-fabric-1.122.0.jar) | — |
+| 1.21.1 | — | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc1.21.1-fabric-cct1.122.0/ccnames-1.1.1%2B1.21.1-fabric-1.122.0.jar) | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc1.21.1-neoforge-cct1.122.0/ccnames-1.1.1%2B1.21.1-1.122.0.jar) |
+| 26.1.2 | — | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc26.1.2-fabric-cct1.120.0/ccnames-1.1.1%2B26.1.2-fabric-1.120.0.jar) | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/download/v1.1.1-mc26.1.2-neoforge-cct1.120.0/ccnames-1.1.1%2B26.1.2-1.120.0.jar) |
+
+**反馈** · [原版问题与通用建议](https://github.com/xiaofuwill/CC-Names/issues/new?template=main.yml) · [移植问题与新平台请求](https://github.com/xiaofuwill/CC-Names/issues/new?template=port.yml)（移植仓库未开启 Issues，主仓库代收）
+
+### 移植进度看板
+
+当前主线：[v1.2.0](https://github.com/xiaofuwill/CC-Names/releases/tag/v1.2.0)。下表列出各平台最新正式版；点击版本查看发布说明。CC:Tweaked 是发布标签标注的版本，不代表完整兼容范围。
+
+| Minecraft | 加载器 | 已发布 | CC:Tweaked | 声明同步至 | 发布日期（UTC） |
+| --- | --- | --- | --- | --- | --- |
+| 1.18.2 | Forge | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc1.18.2-forge-cct1.101.3) | 1.101.3 | v1.1.1 | 2026-12-22 |
+| 1.19.2 | Forge | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc1.19.2-forge-cct1.101.4) | 1.101.4 | v1.1.1 | 2026-12-22 |
+| 1.20.1 | Fabric | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc1.20.1-fabric-cct1.122.0) | 1.122.0 | v1.1.1 | 2026-12-22 |
+| 1.21.1 | Fabric | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc1.21.1-fabric-cct1.122.0) | 1.122.0 | v1.1.1 | 2026-12-22 |
+| 1.21.1 | NeoForge | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc1.21.1-neoforge-cct1.122.0) | 1.122.0 | v1.1.1 | 2026-12-22 |
+| 26.1.2 | Fabric | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc26.1.2-fabric-cct1.120.0) | 1.120.0 | v1.1.1 | 2026-12-22 |
+| 26.1.2 | NeoForge | [v1.1.1](https://github.com/HsMourait/CC-Names-Diffusion/releases/tag/v1.1.1-mc26.1.2-neoforge-cct1.120.0) | 1.120.0 | v1.1.1 | 2026-12-22 |
+
+“声明同步至”取自移植版发布说明。版本号不同不代表缺少功能或不兼容；例如主线 v1.2.0 扩展的是 1.20.1 Forge 的 CC 兼容范围。表中“—”表示未收录对应正式包。
+<!-- catalog:end -->
+
+[原版历史与源码](https://github.com/xiaofuwill/CC-Names/releases) · [移植版历史与源码](https://github.com/HsMourait/CC-Names-Diffusion/releases) · [使用指南](docs/USAGE.md) · [原版更新日志](CHANGELOG.md) · [原版校验值](SHA256SUMS.txt)
+
+### 1.20.1 Forge 原版安装要求
+
+**Forge ≥ 47.4.10 且 < 48，Java 17，CC:Tweaked 1.105.0 起。** 原版所有受支持的 CC 版本共用一个编号牌 JAR。v1.2.0 已用 1.105.0 至 1.122.0 的 43 个官方正式版和一个开发快照做隔离编译与自动化测试，并非逐版进游戏实测。后续版本需另行验证。[测试清单与复现](DEVELOPMENT.md#compatibility)
+
+下文介绍 **1.20.1 Forge 原版**。其他平台的依赖、按键和联机要求请查看上方移植看板里的对应发布说明。
 
 ![单机：电脑、海龟、有线外设名、供电状态和描边](docs/screenshots/latest-1.1.1-singleplayer.png)
 
@@ -56,6 +87,13 @@
 </details>
 
 [使用与排查](docs/USAGE.md) · [历史版本下载](docs/USAGE.md#版本与下载) · [构建与测试](DEVELOPMENT.md) · [开发脚本](dev/README.md) · [英文介绍](https://github.com/xiaofuwill/CC-Names/blob/Description/Description_en.md)
+
+## 合作与维护
+
+- [xiaofuwill](https://github.com/xiaofuwill) 发起并维护 [CC Names](https://github.com/xiaofuwill/CC-Names)，负责核心功能与 Minecraft 1.20.1 Forge 原版。
+- [HsMourait](https://github.com/HsMourait) 维护 [CC Names: Diffusion](https://github.com/HsMourait/CC-Names-Diffusion)，负责其他 Minecraft 版本以及 Fabric、NeoForge 等平台的适配与发布。
+
+两个项目独立发布。本页直接链接各自的发布附件，不重新分发移植包。原仓库保留的 [1.18.2 历史分支](https://github.com/xiaofuwill/CC-Names/tree/mc/1.18.2-forge) 不是最新移植版的下载入口。[联动规则与手动刷新](docs/PORTS.md) · [自动更新记录](https://github.com/xiaofuwill/CC-Names/actions/workflows/catalog.yml)
 
 ## 许可与声明
 

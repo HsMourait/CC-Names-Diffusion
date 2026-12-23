@@ -1,0 +1,22 @@
+name: 移植版问题或移植请求
+description: 由 CC Names 主仓库代收，适用于 Diffusion 版本和新平台请求。
+title: "[移植] "
+body:
+  - type: markdown
+    attributes:
+      value: 此表单提交至原版仓库，不会自动转发。请在标题中注明游戏版本和加载器。
+  - type: input
+    id: environment
+    attributes:
+      label: 游戏版本、加载器与模组版本
+      description: 请写明 Minecraft、加载器、CC:Tweaked 和编号牌版本。新功能或移植请求可填写目标平台。
+      placeholder: "1.21.1 / Fabric / CC:Tweaked 1.122.0 / Diffusion 1.1.1"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 问题或建议
+      description: 请描述预期与实际效果、复现步骤，或说明希望支持的功能。联机问题请注明服务端是否安装编号牌。上传截图或日志前请隐去私人信息和服务器地址。
+    validations:
+      required: true

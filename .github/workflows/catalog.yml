@@ -1,0 +1,41 @@
+name: Refresh downloads
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+concurrency:
+  group: cc-names-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.repository == 'xiaofuwill/CC-Names' && (github.event_name == 'release' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+      - name: Test catalog rules
+        run: python3 -m unittest discover -s .github/scripts
+      - name: Read both public release feeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/catalog.py
+      - name: Publish README changes only
+        run: |
+          git diff --check
+          if git diff --quiet -- README.md; then
+            echo 'No catalog changes.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- README.md
+          git commit -m 'docs: refresh CC Names downloads and port status' -- README.md
+          git push origin HEAD:main
